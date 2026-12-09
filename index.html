@@ -3,17 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>void park</title>
   <!-- Tailwind v4 browser build: generates CSS at runtime. Development use only. -->
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <!-- Site colors, used as bg-page, text-muted, etc.; dark values apply when the OS is in dark mode -->
+  <style type="text/tailwindcss">
+    @theme {
+      --color-page: #ffffff;  /* background */
+      --color-ink: #171717;   /* main text */
+      --color-muted: #737373; /* dates, captions, descriptions */
+      --color-line: #d4d4d4;  /* borders */
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-page: #0a0a0a;
+        --color-ink: #f5f5f5;
+        --color-muted: #a3a3a3;
+        --color-line: #404040;
+      }
+    }
+  </style>
 </head>
-<body class="min-h-screen flex items-center justify-center gap-8">
-	<div>
-		<h1 class="text-md md:text-xl">miles</h1>
-		<p class="text-sm">contact me here</p>
-	</div>
-	<div>
-		<!-- insert photos, videos, links, things here -->
-	</div>
+<body class="min-h-screen bg-page text-ink">
+	<!-- Fixed name column: upright letters stacked top to bottom -->
+	<header class="fixed inset-y-0 left-0 flex w-16 justify-center py-8">
+		<h1 class="text-base md:text-xl [writing-mode:vertical-rl] [text-orientation:upright]">void park</h1>
+	</header>
+
+	<!-- Media feed, filled in from media.js -->
+	<main id="feed" class="ml-16 flex max-w-2xl flex-col gap-12 px-4 py-8"></main>
+
+	<script type="module">
+		// Render media.js into the feed: one section per day, newest first
+		import media from "./media.js";
+		import { groupByDay } from "./js/feed.js";
+		import { renderDay } from "./js/renderers.js";
+
+		document.getElementById("feed").append(...groupByDay(media).map(renderDay));
+	</script>
 </body>
 </html>
