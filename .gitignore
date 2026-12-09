@@ -1,0 +1,3 @@
+node_modules/
+# Full-size photos: only the shrunk versions in docs/media/ are committed
+originals/

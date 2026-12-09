@@ -1,0 +1,1 @@
+An example download. Files in this folder are copied to the site as-is: replace this with a PDF, a zip, or anything else.
