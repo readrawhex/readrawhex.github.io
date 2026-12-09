@@ -8,6 +8,6 @@ export default [
 		type: "photo",
 		src: "chair.jpg",
 		alt: "chair",
-		caption: "chair",
+		caption: "",
 	}
 ];
