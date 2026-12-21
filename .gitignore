@@ -1,3 +1,5 @@
 node_modules/
 # Full-size photos: only the shrunk versions in docs/media/ are committed
 originals/
+# Verification runs: server state and evidence from .claude/skills/verify-voidpark
+.verify/

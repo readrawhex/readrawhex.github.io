@@ -3,6 +3,8 @@
 
 /* The built site is committed, so keep Tailwind from scanning it for class names */
 @source not "../docs";
+/* Agent skills and their scripts aren't part of the site; words in them would turn into classes */
+@source not "../.claude";
 
 /* Site colors, used as bg-page, text-muted, etc.; dark values apply when the OS is in dark mode */
 @theme {

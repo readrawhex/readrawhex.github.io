@@ -3,10 +3,7 @@ import media from "../media.js";
 import { escapeHtml } from "../lib/escape.js";
 import { groupByDay } from "../lib/feed.js";
 import { renderFeedDay } from "../lib/render.js";
-import { FEED_PATH, SITE_TITLE, SITE_URL } from "../lib/site.js";
-
-/** How many of the newest days the feed includes. */
-const FEED_DAYS = 20;
+import { FEED_DAYS, FEED_PATH, SITE_TITLE, SITE_URL } from "../lib/site.js";
 
 export const data = { permalink: FEED_PATH };
 
