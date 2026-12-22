@@ -211,6 +211,9 @@
   .max-w-2xl {
     max-width: var(--container-2xl);
   }
+  .resize {
+    resize: both;
+  }
   .flex-col {
     flex-direction: column;
   }
@@ -288,6 +291,117 @@
     --color-ink: #f5f5f5;
     --color-muted: #a3a3a3;
     --color-line: #404040;
+  }
+}
+@layer components {
+  .gallery-box {
+    position: relative;
+    width: 100%;
+  }
+  .gallery-track {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .gallery-track::-webkit-scrollbar {
+    display: none;
+  }
+  .gallery-track:focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+  .gallery-slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    container-type: size;
+    display: grid;
+    place-items: center;
+    overflow-wrap: anywhere;
+  }
+  .gallery-photo {
+    width: auto;
+    height: auto;
+    max-width: 100cqw;
+    max-height: 100cqh;
+  }
+  .gallery-player {
+    --player-ratio: 16 / 9;
+    width: min(100cqw, 100cqh * var(--player-ratio));
+    aspect-ratio: var(--player-ratio);
+  }
+  .gallery-arrow {
+    display: none;
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 9999px;
+    color: var(--color-ink);
+    background: color-mix(in srgb, #ffffff 85%, transparent);
+    @supports (color: color-mix(in lab, red, red)) {
+      background: color-mix(in srgb, var(--color-page) 85%, transparent);
+    }
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+  .gallery-arrow svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .gallery-prev {
+    left: 0.5rem;
+  }
+  .gallery-next {
+    right: 0.5rem;
+  }
+  .gallery-arrow:disabled {
+    visibility: hidden;
+  }
+  @media (hover: hover) {
+    .gallery-arrow {
+      display: grid;
+    }
+    .gallery-box:hover .gallery-arrow,
+		.gallery:focus-within .gallery-arrow,
+		.gallery-box:has([data-shown] iframe) .gallery-arrow {
+      opacity: 1;
+    }
+  }
+  .gallery-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .gallery-dot {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    cursor: pointer;
+  }
+  .gallery-dot::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 9999px;
+    background: var(--color-line);
+  }
+  .gallery-dot[aria-current="true"]::before {
+    background: var(--color-ink);
   }
 }
 @property --tw-border-style {

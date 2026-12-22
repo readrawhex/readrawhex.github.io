@@ -24,8 +24,8 @@ export default function (eleventyConfig) {
 	addTailwind(eleventyConfig);
 	// Provides the transformWithHtmlBase filter the feed uses to make its URLs absolute
 	eleventyConfig.addPlugin(HtmlBasePlugin);
-	// Copied as-is: the custom domain, the marker that turns off GitHub's Jekyll step, and downloads
-	eleventyConfig.addPassthroughCopy({ CNAME: "CNAME", ".nojekyll": ".nojekyll", files: "files" });
+	// Copied as-is: the custom domain, the marker that turns off GitHub's Jekyll step, downloads, and the gallery script
+	eleventyConfig.addPassthroughCopy({ CNAME: "CNAME", ".nojekyll": ".nojekyll", files: "files", "src/gallery.js": "gallery.js" });
 	// These live outside src/, so tell the dev server to rebuild when they change
 	eleventyConfig.addWatchTarget("media.js");
 	eleventyConfig.addWatchTarget("lib/");

@@ -5,6 +5,8 @@
 @source not "../docs";
 /* Agent skills and their scripts aren't part of the site; words in them would turn into classes */
 @source not "../.claude";
+/* The gallery script uses only the gallery classes below, so its words shouldn't turn into classes either */
+@source not "./gallery.js";
 
 /* Site colors, used as bg-page, text-muted, etc.; dark values apply when the OS is in dark mode */
 @theme {
@@ -20,5 +22,127 @@
 		--color-ink: #f5f5f5;
 		--color-muted: #a3a3a3;
 		--color-line: #404040;
+	}
+}
+
+/* Galleries: markup from lib/render.js, controls wired by src/gallery.js */
+@layer components {
+	/* The build writes the box's aspect-ratio and max-height, so moving through items never changes the page's height */
+	.gallery-box {
+		position: relative;
+		/* Without a set width, reaching max-height would narrow the box to keep its aspect-ratio */
+		width: 100%;
+	}
+
+	/* A row that snaps one item per swipe or arrow key, with no script needed */
+	.gallery-track {
+		display: flex;
+		height: 100%;
+		overflow-x: auto;
+		overflow-y: hidden;
+		scroll-snap-type: x mandatory;
+		overscroll-behavior-x: contain;
+		scrollbar-width: none;
+	}
+	.gallery-track::-webkit-scrollbar {
+		display: none;
+	}
+	.gallery-track:focus-visible {
+		outline: 2px solid var(--color-ink);
+		outline-offset: 2px;
+	}
+
+	/* Each item is a size container, so its photo or player fits inside whole, on page-colored bars */
+	.gallery-slide {
+		flex: 0 0 100%;
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
+		container-type: size;
+		display: grid;
+		place-items: center;
+		overflow-wrap: anywhere;
+	}
+	.gallery-photo {
+		width: auto;
+		height: auto;
+		max-width: 100cqw;
+		max-height: 100cqh;
+	}
+	/* CSS can't read VIDEO_RATIO from lib/site.js, so the player's shape is restated here */
+	.gallery-player {
+		--player-ratio: 16 / 9;
+		width: min(100cqw, 100cqh * var(--player-ratio));
+		aspect-ratio: var(--player-ratio);
+	}
+
+	/* Arrows over the box's edges, only with a mouse and while hovered or focused: phones swipe instead */
+	.gallery-arrow {
+		display: none;
+		position: absolute;
+		top: 50%;
+		translate: 0 -50%;
+		width: 2rem;
+		height: 2rem;
+		place-items: center;
+		border-radius: 9999px;
+		color: var(--color-ink);
+		background: color-mix(in srgb, var(--color-page) 85%, transparent);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+		cursor: pointer;
+		opacity: 0;
+		transition: opacity 150ms;
+	}
+	.gallery-arrow svg {
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.gallery-prev {
+		left: 0.5rem;
+	}
+	.gallery-next {
+		right: 0.5rem;
+	}
+	.gallery-arrow:disabled {
+		visibility: hidden;
+	}
+	@media (hover: hover) {
+		.gallery-arrow {
+			display: grid;
+		}
+		/* The page can't see the pointer over a player, which is another site's page, so arrows stay up beside one */
+		.gallery-box:hover .gallery-arrow,
+		.gallery:focus-within .gallery-arrow,
+		.gallery-box:has([data-shown] iframe) .gallery-arrow {
+			opacity: 1;
+		}
+	}
+
+	/* A dot per item: each button is a touch-sized target around a small dot */
+	.gallery-dots {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+	.gallery-dot {
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		cursor: pointer;
+	}
+	.gallery-dot::before {
+		content: "";
+		width: 0.375rem;
+		height: 0.375rem;
+		border-radius: 9999px;
+		background: var(--color-line);
+	}
+	.gallery-dot[aria-current="true"]::before {
+		background: var(--color-ink);
 	}
 }

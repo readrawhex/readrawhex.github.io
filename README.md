@@ -22,7 +22,7 @@ Add an entry to `media.js`, in any order: the page groups entries by date, newes
 
 - **Photos:** put the full-size file in `originals/` and set the entry's `src` to its file name. The build writes WebP copies in a few sizes to `docs/media/`. `originals/` is not committed, so keep your own backup of it.
 - **Videos:** set `url` to the YouTube or Vimeo page link.
-- **Galleries:** several photos and videos in one box that visitors swipe or click through. List them in `items`, in the order they show, each as `{ type: "photo", src, alt }` (file in `originals/`) or `{ type: "video", url }`. The box takes the first item's shape, kept within `GALLERY_RATIO_LIMITS` in `lib/site.js`; a video counts as `VIDEO_RATIO`.
+- **Galleries:** several photos and videos in one box that visitors swipe or click through. List them in `items`, in the order they show, each as `{ type: "photo", src, alt }` (file in `originals/`) or `{ type: "video", url }`. The box takes the first item's shape, kept within `GALLERY_RATIO_LIMITS` in `lib/site.js`; a video counts as `VIDEO_RATIO`. On a short window it gets no taller than `GALLERY_MAX_WINDOW_SHARE` of the window.
 - **Files:** put downloads in `files/` (copied to the site as-is), or link to a GitHub release.
 
 ### Publishing

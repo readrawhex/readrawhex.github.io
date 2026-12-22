@@ -20,6 +20,7 @@ export default async function render() {
 	<title>${title}</title>
 	<link rel="stylesheet" href="/styles.css">
 	<link rel="alternate" type="application/atom+xml" title="${title}" href="${FEED_PATH}">
+	<script src="/gallery.js" defer></script>
 </head>
 <body class="min-h-screen bg-page text-ink">
 	<!-- Fixed name column: upright letters stacked top to bottom -->
