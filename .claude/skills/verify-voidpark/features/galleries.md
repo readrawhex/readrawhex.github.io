@@ -22,7 +22,7 @@ Several photos and videos share one box in the feed. Visitors swipe through them
 Preconditions:
 
 - `$V doctor` prints only `ok` lines.
-- `media.js` has at least one `type: "gallery"` entry. **The site has none today**, so on the real checkout this journey fails at `media.js has a gallery to drive`. Verify in a seeded copy instead (see SKILL.md, "Seeded copy"). Seed galleries whose first item is tall, wide and a video, plus one with a single item.
+- `media.js` has at least one `type: "gallery"` entry. The site's galleries hold only photos so far, so to cover videos and other box shapes, use a seeded copy (see SKILL.md, "Seeded copy"). Seed galleries whose first item is tall, wide and a video, plus one with a single item.
 
 - **See the box.** Scroll to the gallery. Run `$V drive galleries`. Proof is `PASS` on `box is as wide as the feed column`, `the box, dots and caption fit in the window together`, and either `box has its first item's shape, within the limits` or `box stops at the height cap`.
 - **Click through it.** Same run. Proof is `PASS` on `shows item N with its dot current`, `the box and the page below stay put` and `it shows whole, at its own shape` for every step.

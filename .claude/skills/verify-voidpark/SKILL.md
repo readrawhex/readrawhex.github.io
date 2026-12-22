@@ -39,7 +39,7 @@ To verify a change:
 2. Drive every journey whose feature the change touches, plus `feed-page` for any change to `media.js`.
 3. Run `$V cleanup`.
 
-The site has no videos, galleries or files yet, so their journeys fail at their first check. To verify those, use a seeded copy (below).
+The site has no videos or files yet, so their journeys fail at their first check. To verify those, use a seeded copy (below).
 
 To add a journey:
 1. Write `scripts/journeys/<name>.mjs` exporting `async ({ baseUrl, run, openPage }) => {}`.

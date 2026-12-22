@@ -38,7 +38,7 @@ Each feature file starts with an H1 title and one paragraph on the behavior visi
 - [Feed page](./feed-page.md) (`feed-page`): the name column, days newest first, links to a day.
 - [Photos](./photos.md) (`photos`): loading, sharpness, caption, opening the large size.
 - [Videos](./videos.md) (`videos`): embedded players and plain links. The site has no videos yet.
-- [Galleries](./galleries.md) (`galleries`): swiping, arrows, dots, a box that never changes height, pausing videos. The site has no galleries yet.
+- [Galleries](./galleries.md) (`galleries`): swiping, arrows, dots, a box that never changes height, pausing videos. The site's galleries hold only photos so far.
 - [Downloads](./downloads.md) (`downloads`): file cards and the files they serve. The site has no files yet.
 - [Atom feed](./atom-feed.md) (`atom-feed`): discovery, one entry per day, absolute URLs that resolve.
 - [Dark mode](./dark-mode.md) (`dark-mode`): follows the system setting and stays readable in both modes.

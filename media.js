@@ -9,5 +9,16 @@ export default [
 		src: "chair.jpg",
 		alt: "chair",
 		caption: "",
+	},
+	{
+		date: "2026-12-21",
+		type: "gallery",
+		items: [
+			{ type: "photo", src: "curtain1.jpg", alt: "curtain" },
+			{ type: "photo", src: "curtain2.jpg", alt: "curtain" },
+			{ type: "photo", src: "curtain3.jpg", alt: "curtain" },
+			{ type: "photo", src: "curtain4.jpg", alt: "curtain" },
+			{ type: "photo", src: "curtain5.jpg", alt: "curtain" },
+		]
 	}
 ];
