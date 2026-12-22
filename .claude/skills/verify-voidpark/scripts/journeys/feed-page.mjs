@@ -27,7 +27,7 @@ async function checkNameColumn(page, run) {
 }
 
 /**
- * One section per day, newest first, each headed by its date and holding each of that day's entries.
+ * One section per day, newest first, each holding that day's entries with its date below them.
  * @param {import("playwright").Page} page
  * @param {import("../lib/evidence.mjs").EvidenceRun} run
  */
@@ -38,10 +38,15 @@ async function checkDays(page, run) {
 		const section = page.locator(`main > section[id="${date}"]`);
 		if (!run.check((await section.count()) === 1, `${date}: has a section`)) continue;
 		const heading = (await section.locator("h2").textContent())?.trim();
-		run.check(heading === date, `${date}: headed by its date`, heading);
+		run.check(heading === date, `${date}: shows its date`, heading);
 		const expected = entriesOn(date).length;
 		const shown = await section.locator(`:scope > ${ENTRY_ELEMENTS}`).count();
 		run.check(shown === expected, `${date}: shows each of its ${expected} entries`, `found ${shown}`);
+		if (shown === 0) continue;
+		const lastEntry = await section.locator(`:scope > ${ENTRY_ELEMENTS}`).last().boundingBox();
+		const dateBox = await section.locator("h2").boundingBox();
+		const gap = dateBox.y - (lastEntry.y + lastEntry.height);
+		run.check(gap >= 0, `${date}: the date sits below the day's last entry`, `${gap.toFixed(1)} px below`);
 	}
 }
 
