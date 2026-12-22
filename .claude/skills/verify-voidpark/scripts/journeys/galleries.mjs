@@ -13,7 +13,7 @@ import { checkClickThrough, largestSize } from "./checks.mjs";
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
 
 /** Mouse windows from narrow to wide, on both sides of the width where the arrows move outside the box. */
-const WINDOW_WIDTHS = [500, 767, 768, 1280];
+const WINDOW_WIDTHS = [500, 767, 768, 799, 800, 1280];
 
 /** How far apart two sizes or positions may be, in CSS px, and still count as the same; layout keeps subpixels. */
 const SAME_PX = 1;

@@ -23,13 +23,13 @@ export default async function render() {
 	<script src="/gallery.js" defer></script>
 </head>
 <body class="min-h-screen bg-page text-ink">
-	<!-- Fixed name column: upright letters stacked top to bottom -->
-	<header class="fixed inset-y-0 left-0 flex w-16 justify-center py-8">
-		<h1 class="text-base md:text-xl [writing-mode:vertical-rl] [text-orientation:upright]">${title}</h1>
+	<!-- Fixed name column: upright letters stacked top to bottom, as wide as the feed's left margin so they center in it -->
+	<header class="fixed inset-y-0 left-0 flex w-8 justify-center py-8 md:w-24">
+		<h1 class="text-xs md:text-xl [writing-mode:vertical-rl] [text-orientation:upright]">${title}</h1>
 	</header>
 
-	<!-- Media feed; PHOTO_SIZES in lib/render.js mirrors this width (ml-16, max-w-2xl, px-4) -->
-	<main class="ml-16 flex max-w-2xl flex-col gap-12 px-4 py-8">
+	<!-- Media feed; PHOTO_SIZES in lib/render.js mirrors this width (ml-8, max-w-160, pr-2) -->
+	<main class="ml-8 box-content flex max-w-160 flex-col gap-12 py-8 pr-2 md:ml-24 md:pr-4">
 		${days.join("\n")}
 	</main>
 </body>

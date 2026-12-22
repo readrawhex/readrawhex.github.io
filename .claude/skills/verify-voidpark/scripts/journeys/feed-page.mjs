@@ -4,6 +4,12 @@ import { DAYS_NEWEST_FIRST, ENTRY_ELEMENTS, entriesOn, SITE_TITLE } from "../lib
 /** A window short enough that even a one-photo feed scrolls, to see the name column stay put. */
 const SHORT_VIEWPORT = { width: 1280, height: 400 };
 
+/** Windows to check the name's place in: a laptop and a phone, which get different column widths. */
+const NAME_VIEWPORTS = { "on a laptop": { width: 1280, height: 800 }, "on a phone": { width: 390, height: 844 } };
+
+/** How far off center the name may be, in CSS px, to allow for subpixel layout. */
+const CENTERED_PX = 1;
+
 /**
  * The tab title and name column show the site title, top to bottom, and the column stays put on scroll.
  * @param {import("playwright").Page} page
@@ -24,6 +30,23 @@ async function checkNameColumn(page, run) {
 	if (!run.check(scrolledBy > 0, "feed is long enough to scroll in a short window", `scrolled ${scrolledBy} px`)) return;
 	const after = await name.boundingBox();
 	run.check(after.y === before.y, "name column stays in place while the feed scrolls", `top ${before.y} → ${after.y} px`);
+}
+
+/**
+ * The name sits midway between the window's left edge and the feed's entries, at each window size.
+ * @param {import("../lib/drive.mjs").JourneyContext} context
+ */
+async function checkNameCentered({ baseUrl, run, openPage }) {
+	for (const [where, viewport] of Object.entries(NAME_VIEWPORTS)) {
+		const page = await openPage({ viewport });
+		await page.goto(baseUrl);
+		const name = await page.locator("header h1").boundingBox();
+		const entry = await page.locator(`main > section > ${ENTRY_ELEMENTS}`).first().boundingBox();
+		const [left, right] = [name.x, entry.x - (name.x + name.width)];
+		run.check(Math.abs(left - right) <= CENTERED_PX, `${where}: name is centered between the window's edge and the feed`, `${left} px left, ${right} px right`);
+		run.note(`${where}: entries are ${entry.width} px wide in a ${viewport.width} px window`);
+		await run.screenshotView(page, `name ${where}`.replaceAll(" ", "-"));
+	}
 }
 
 /**
@@ -64,12 +87,14 @@ async function checkDayLink(page, run, baseUrl) {
 }
 
 /** @param {import("../lib/drive.mjs").JourneyContext} context */
-export async function feedPage({ baseUrl, run, openPage }) {
+export async function feedPage(context) {
+	const { baseUrl, run, openPage } = context;
 	if (!run.check(DAYS_NEWEST_FIRST.length > 0, "media.js has entries to show", `${DAYS_NEWEST_FIRST.length} days`)) return;
 	const page = await openPage({ viewport: SHORT_VIEWPORT });
 	await page.goto(baseUrl);
 	await run.screenshotPage(page, "feed-page");
 	await checkNameColumn(page, run);
+	await checkNameCentered(context);
 	await checkDays(page, run);
 	await checkDayLink(page, run, baseUrl);
 }

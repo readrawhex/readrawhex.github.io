@@ -106,7 +106,7 @@
 		right: 0.5rem;
 	}
 	/* Outside the photo once the window has room; below this width they'd make the page scroll sideways */
-	@media (min-width: 48rem) {
+	@media (min-width: 50rem) {
 		.gallery-prev {
 			left: -2.375rem;
 		}
