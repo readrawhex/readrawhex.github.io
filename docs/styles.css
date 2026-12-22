@@ -214,9 +214,6 @@
   .max-w-2xl {
     max-width: var(--container-2xl);
   }
-  .resize {
-    resize: both;
-  }
   .flex-col {
     flex-direction: column;
   }
@@ -299,7 +296,6 @@
 @layer components {
   .gallery-box {
     position: relative;
-    width: 100%;
   }
   .gallery-track {
     display: flex;
@@ -370,6 +366,14 @@
   }
   .gallery-next {
     right: 0.5rem;
+  }
+  @media (min-width: 48rem) {
+    .gallery-prev {
+      left: -2.375rem;
+    }
+    .gallery-next {
+      right: -2.375rem;
+    }
   }
   .gallery-arrow:disabled {
     visibility: hidden;

@@ -27,11 +27,9 @@
 
 /* Galleries: markup from lib/render.js, controls wired by src/gallery.js */
 @layer components {
-	/* The build writes the box's aspect-ratio and max-height, so moving through items never changes the page's height */
+	/* The build writes the box's aspect-ratio, so moving through items never changes the page's height */
 	.gallery-box {
 		position: relative;
-		/* Without a set width, reaching max-height would narrow the box to keep its aspect-ratio */
-		width: 100%;
 	}
 
 	/* A row that snaps one item per swipe or arrow key, with no script needed */
@@ -75,7 +73,7 @@
 		aspect-ratio: var(--player-ratio);
 	}
 
-	/* Arrows over the box's edges, only with a mouse and while hovered or focused: phones swipe instead */
+	/* Arrows at the box's sides, only with a mouse and while hovered or focused: phones swipe instead */
 	.gallery-arrow {
 		display: none;
 		position: absolute;
@@ -106,6 +104,15 @@
 	}
 	.gallery-next {
 		right: 0.5rem;
+	}
+	/* Outside the photo once the window has room; below this width they'd make the page scroll sideways */
+	@media (min-width: 48rem) {
+		.gallery-prev {
+			left: -2.375rem;
+		}
+		.gallery-next {
+			right: -2.375rem;
+		}
 	}
 	.gallery-arrow:disabled {
 		visibility: hidden;

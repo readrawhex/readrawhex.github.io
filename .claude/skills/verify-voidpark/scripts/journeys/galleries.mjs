@@ -1,7 +1,6 @@
 /** Galleries journey: a visitor clicks, keys and swipes through every gallery item while its box stays put. */
 import {
-	GALLERY_MAX_WINDOW_SHARE,
-	GALLERY_RATIO_LIMITS,
+	GALLERY_MAX_RATIO,
 	locateEntries,
 	photoRatio,
 	PLAYER_HOSTS,
@@ -13,11 +12,17 @@ import { checkClickThrough, largestSize } from "./checks.mjs";
 /** An iPhone-sized touch screen; it has no hover, so the gallery should show no arrows. */
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
 
+/** Mouse windows from narrow to wide, on both sides of the width where the arrows move outside the box. */
+const WINDOW_WIDTHS = [500, 767, 768, 1280];
+
 /** How far apart two sizes or positions may be, in CSS px, and still count as the same; layout keeps subpixels. */
 const SAME_PX = 1;
 
 /** Frames the row must hold still before a click, key or swipe counts as finished. */
 const STILL_FRAMES = 10;
+
+/** A pause after scrolling to a control: Chrome sends an instant click to a player that was just at that spot. */
+const AFTER_SCROLL_MS = 150;
 
 /** A swipe's touch moves and the time between them: a quick flick of the thumb. */
 const SWIPE_MOVES = 8;
@@ -34,13 +39,13 @@ const ITEM_RATIOS = {
 };
 
 /**
- * The shape the gallery box should have: its first item's, clamped to GALLERY_RATIO_LIMITS.
+ * The shape the gallery box should have: its first item's, up to GALLERY_MAX_RATIO.
  * @param {{items: Array<{type: string}>}} entry
  */
 async function expectedRatio(entry) {
 	const [first] = entry.items;
 	const ratio = await ITEM_RATIOS[first.type](first);
-	return Math.min(Math.max(ratio, GALLERY_RATIO_LIMITS.min), GALLERY_RATIO_LIMITS.max);
+	return Math.min(ratio, GALLERY_MAX_RATIO);
 }
 
 /**
@@ -89,8 +94,7 @@ function readGallery(gallery) {
 		const dots = [...figure.querySelectorAll("button[aria-current]")];
 		return {
 			box: { width: box.width, height: box.height },
-			gallery: { width: figure.getBoundingClientRect().width, height: figure.getBoundingClientRect().height },
-			windowHeight: innerHeight,
+			columnWidth: figure.getBoundingClientRect().width,
 			shown,
 			dotCount: dots.length,
 			currentDot: dots.findIndex((dot) => dot.getAttribute("aria-current") === "true"),
@@ -129,6 +133,16 @@ function settle(gallery) {
 }
 
 /**
+ * Clicks an arrow or dot the way a person does: scroll to it, then click once the page is still.
+ * @param {import("playwright").Locator} control
+ */
+async function clickControl(control) {
+	await control.scrollIntoViewIfNeeded();
+	await control.page().waitForTimeout(AFTER_SCROLL_MS);
+	await control.click();
+}
+
+/**
  * The item's photo, player or link lies fully inside the box, and a photo or player shows at its own shape.
  * @param {import("../lib/evidence.mjs").EvidenceRun} run
  * @param {Awaited<ReturnType<typeof readGallery>>["media"]} media
@@ -160,22 +174,46 @@ function checkStep(run, start, now, index, label) {
 }
 
 /**
- * The box has its first item's shape, or stops at the height cap, and the gallery with its dots and caption fits the window.
+ * The box has its first item's shape at the full width of the feed column, and that photo or player fills the width.
  * @param {import("../lib/evidence.mjs").EvidenceRun} run
  * @param {{items: Array<{type: string}>}} entry
  * @param {Awaited<ReturnType<typeof readGallery>>} start
  * @param {string} label
  */
 async function checkBoxSize(run, entry, start, label) {
-	const shapeHeight = start.gallery.width / (await expectedRatio(entry));
-	const cap = start.windowHeight * GALLERY_MAX_WINDOW_SHARE;
-	const claim = shapeHeight > cap ? "box stops at the height cap" : "box has its first item's shape, within the limits";
-	const expected = Math.min(shapeHeight, cap);
-	run.check(Math.abs(start.box.height - expected) <= SAME_PX, `${label}: ${claim}`, `${start.box.height} px tall for ${expected.toFixed(1)}`);
-	const widths = `${start.box.width} px wide in a ${start.gallery.width} px column`;
-	run.check(Math.abs(start.box.width - start.gallery.width) <= SAME_PX, `${label}: box is as wide as the feed column`, widths);
-	const fit = `${start.gallery.height} px in a ${start.windowHeight} px window`;
-	run.check(start.gallery.height <= start.windowHeight, `${label}: the box, dots and caption fit in the window together`, fit);
+	const { box, columnWidth, media } = start;
+	run.check(Math.abs(box.width - columnWidth) <= SAME_PX, `${label}: box is as wide as the feed column`, `${box.width} px in ${columnWidth} px`);
+	const expected = columnWidth / (await expectedRatio(entry));
+	run.check(Math.abs(box.height - expected) <= SAME_PX, `${label}: box has its first item's shape`, `${box.height} px tall for ${expected.toFixed(1)}`);
+	if (media.tag === "a") return;
+	const [left, right] = media.edgeGaps;
+	run.check(Math.max(left, right) <= SAME_PX, `${label}: its first item fills the column's width`, `gaps left, right ${left}, ${right} px`);
+}
+
+/**
+ * On a window with room for them, the arrows sit beside the box without covering it, and still inside the window.
+ * @param {import("../lib/evidence.mjs").EvidenceRun} run
+ * @param {ReturnType<typeof galleryParts>} gallery
+ * @param {string} label
+ */
+async function checkArrowsBesideBox(run, gallery, label) {
+	const [box, prev, next] = await Promise.all([gallery.scroller, gallery.prev, gallery.next].map((part) => part.boundingBox()));
+	const gaps = [box.x - (prev.x + prev.width), next.x - (box.x + box.width)];
+	const inWindow = prev.x >= 0 && next.x + next.width <= gallery.figure.page().viewportSize().width;
+	run.check(gaps.every((gap) => gap >= 0) && inWindow, `${label}: arrows sit beside the box, not over it`, `${gaps.join(" and ")} px away`);
+}
+
+/**
+ * The page never scrolls sideways, whether the arrows sit beside the box or over it.
+ * @param {import("../lib/evidence.mjs").EvidenceRun} run
+ * @param {import("playwright").Page} page
+ */
+async function checkNoSidewaysScroll(run, page) {
+	for (const width of WINDOW_WIDTHS) {
+		await page.setViewportSize({ width, height: page.viewportSize().height });
+		const pageWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+		run.check(pageWidth <= width, `a ${width} px window doesn't scroll sideways`, `page ${pageWidth} px wide`);
+	}
 }
 
 /**
@@ -237,7 +275,7 @@ async function checkArrowsOnHover(run, gallery, entry, label) {
  */
 async function checkNextReachesEveryItem(run, gallery, start, count, label, number) {
 	for (let index = 1; index < count; index++) {
-		await gallery.next.click();
+		await clickControl(gallery.next);
 		await settle(gallery);
 		checkStep(run, start, await readGallery(gallery), index, `${label}, Next to item ${index + 1}`);
 		await run.screenshotView(gallery.figure.page(), `gallery-${number}-item-${index + 1}`);
@@ -255,7 +293,7 @@ async function checkNextReachesEveryItem(run, gallery, start, count, label, numb
  * @param {string} label
  */
 async function checkDotAndArrowKey(run, gallery, start, label) {
-	await gallery.dots.first().click();
+	await clickControl(gallery.dots.first());
 	await settle(gallery);
 	checkStep(run, start, await readGallery(gallery), 0, `${label}, first dot`);
 	run.check(await gallery.scroller.evaluate((el) => el.tabIndex >= 0), `${label}: the row can be reached with Tab`);
@@ -276,7 +314,7 @@ async function checkDotAndArrowKey(run, gallery, start, label) {
 async function checkPhotoOpens(run, gallery, entry, label, number) {
 	const index = entry.items.findIndex((item) => item.type === "photo");
 	if (index < 0) return run.note(`${label}: no photo to click`);
-	await gallery.dots.nth(index).click();
+	await clickControl(gallery.dots.nth(index));
 	await settle(gallery);
 	const img = gallery.slides.nth(index).locator("img");
 	await img.evaluate((el) => el.decode());
@@ -294,7 +332,7 @@ async function checkPauseOnLeave(run, gallery, entry, label) {
 	const index = entry.items.findIndex((item) => item.type === "video" && playerFor(item.url));
 	if (index < 0) return run.note(`${label}: no embedded video to pause`);
 	const host = playerFor(entry.items[index].url);
-	await gallery.dots.nth(index).click();
+	await clickControl(gallery.dots.nth(index));
 	await settle(gallery);
 	const iframe = gallery.slides.nth(index).locator("iframe");
 	const src = new URL(await iframe.getAttribute("src"));
@@ -305,7 +343,7 @@ async function checkPauseOnLeave(run, gallery, entry, label) {
 	if (!run.check(loaded, `${label}: video ${index + 1}'s player loads once it is shown`)) return;
 	await frame.evaluate(() => window.received.splice(0));
 	const away = index + 1 < entry.items.length ? index + 1 : index - 1;
-	await gallery.dots.nth(away).click();
+	await clickControl(gallery.dots.nth(away));
 	await settle(gallery);
 	const received = await frame.evaluate(() => window.received);
 	run.check(received.includes(host.pauseMessage), `${label}: moving to item ${away + 1} tells video ${index + 1} to pause`, received.join(" | ") || "no messages");
@@ -328,6 +366,7 @@ async function driveWithMouse(run, gallery, entry, label, number) {
 		run.check(await gallery.next.isHidden(), `${label}: Next is hidden, as there is only one item`);
 		return;
 	}
+	await checkArrowsBesideBox(run, gallery, label);
 	await checkArrowsOnHover(run, gallery, entry, label);
 	await checkNextReachesEveryItem(run, gallery, start, entry.items.length, label, number);
 	await checkDotAndArrowKey(run, gallery, start, label);
@@ -397,6 +436,7 @@ export async function galleries({ baseUrl, run, openPage }) {
 	for (const [index, { entry, element }] of shown.entries()) {
 		await driveWithMouse(run, galleryParts(element), entry, galleryLabel(entry, index), index + 1);
 	}
+	await checkNoSidewaysScroll(run, desktop);
 	const phone = await openPage(PHONE);
 	await stubPlayers(phone);
 	await phone.goto(baseUrl);
