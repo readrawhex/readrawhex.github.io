@@ -1,24 +1,6 @@
 /** Videos journey: YouTube and Vimeo links play in an embedded player; other links show as a plain link. */
-import { locateEntries } from "../lib/site-facts.mjs";
+import { locateEntries, playerFor } from "../lib/site-facts.mjs";
 import { checkCaption } from "./checks.mjs";
-
-/**
- * Video sites whose links should embed, and the host each player must load from.
- * Written out here rather than taken from lib/video-embed.js, so a bug there shows up as a failure.
- */
-const PLAYER_HOSTS = [
-	{ pageHost: /^(www\.|m\.)?(youtube\.com|youtu\.be)$/, playerHost: "www.youtube-nocookie.com" },
-	{ pageHost: /^(www\.)?vimeo\.com$/, playerHost: "player.vimeo.com" },
-];
-
-/**
- * The player host a video link should embed from, or null if it should show as a plain link.
- * @param {string} pageUrl
- */
-function playerHostFor(pageUrl) {
-	const host = URL.canParse(pageUrl) ? new URL(pageUrl).hostname : "";
-	return PLAYER_HOSTS.find(({ pageHost }) => pageHost.test(host))?.playerHost ?? null;
-}
 
 /**
  * The figure holds one player, and it loads from the expected host once scrolled into view.
@@ -57,7 +39,7 @@ export async function videos({ baseUrl, run, openPage }) {
 	if (!run.check(shown.length > 0, "media.js has a video to drive", `${shown.length} videos`)) return;
 	for (const [index, { entry, element }] of shown.entries()) {
 		const label = `video ${index + 1} (${entry.url})`;
-		const playerHost = playerHostFor(entry.url);
+		const playerHost = playerFor(entry.url)?.playerHost;
 		if (playerHost) await checkPlayer(run, element, playerHost, label);
 		else await checkPlainLink(run, element, entry, label);
 		await checkCaption(run, element, entry, label);

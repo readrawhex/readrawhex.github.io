@@ -3,6 +3,16 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { EVIDENCE_DIR } from "./paths.mjs";
 
+/**
+ * Whether an error came only from another site's script, such as a video player's; one with no stack counts as ours.
+ * @param {Error} error
+ * @param {string} siteOrigin
+ */
+function isForeignError(error, siteOrigin) {
+	const stack = error.stack ?? "";
+	return /https?:\/\//.test(stack) && !stack.includes(siteOrigin);
+}
+
 export class EvidenceRun {
 	/**
 	 * @param {string} journey the journey's name, used in the folder name
@@ -48,6 +58,16 @@ export class EvidenceRun {
 		this.note(`saved ${name}.png`);
 	}
 
+	/**
+	 * Saves the window as it is as <name>.png; full-page and tall-element shots can reset a scrolled gallery.
+	 * @param {import("playwright").Page} page
+	 * @param {string} name
+	 */
+	async screenshotView(page, name) {
+		await page.screenshot({ path: path.join(this.dir, `${name}.png`) });
+		this.note(`saved ${name}.png`);
+	}
+
 	/** Saves a screenshot of one element as <name>.png. @param {import("playwright").Locator} element @param {string} name */
 	async screenshotElement(element, name) {
 		await element.screenshot({ path: path.join(this.dir, `${name}.png`) });
@@ -71,7 +91,10 @@ export class EvidenceRun {
 			const error = request.failure()?.errorText ?? "failed";
 			if (isSite(request.url()) && !error.includes("ERR_ABORTED")) this.siteFailures.push(`${error} ${request.url()}`);
 		});
-		page.on("pageerror", (error) => this.siteFailures.push(`page error: ${error.message}`));
+		page.on("pageerror", (error) => {
+			if (isForeignError(error, new URL(this.baseUrl).origin)) this.note(`ignored an embedded page's own error: ${error.message}`);
+			else this.siteFailures.push(`page error: ${error.message}`);
+		});
 	}
 
 	/** Adds the request-failure check, writes log.json, and returns whether every check passed. */

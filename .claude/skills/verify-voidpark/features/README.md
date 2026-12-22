@@ -11,7 +11,7 @@ This folder is the maintained source for verifying what visitors see on void par
 ## Driving conventions
 
 - Each `$V drive <journey>` run drives one journey. Each feature file names its journey.
-- Expected values come from `media.js` and `lib/site.js`. Never edit `media.js` to make a journey possible or to make it pass. Use a seeded copy (see SKILL.md).
+- Expected values come from `media.js`, `lib/site.js` and the photos in `originals/`. Never edit `media.js` to make a journey possible or to make it pass. Use a seeded copy (see SKILL.md).
 - Find elements by the structure the site already has, not by position:
   - `header h1`: the name column
   - `main > section[id=<date>]`: one day
@@ -38,6 +38,7 @@ Each feature file starts with an H1 title and one paragraph on the behavior visi
 - [Feed page](./feed-page.md) (`feed-page`): the name column, days newest first, links to a day.
 - [Photos](./photos.md) (`photos`): loading, sharpness, caption, opening the large size.
 - [Videos](./videos.md) (`videos`): embedded players and plain links. The site has no videos yet.
+- [Galleries](./galleries.md) (`galleries`): swiping, arrows, dots, a box that never changes height, pausing videos. The site has no galleries yet.
 - [Downloads](./downloads.md) (`downloads`): file cards and the files they serve. The site has no files yet.
 - [Atom feed](./atom-feed.md) (`atom-feed`): discovery, one entry per day, absolute URLs that resolve.
 - [Dark mode](./dark-mode.md) (`dark-mode`): follows the system setting and stays readable in both modes.

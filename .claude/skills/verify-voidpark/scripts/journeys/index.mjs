@@ -3,6 +3,7 @@ import { atomFeed } from "./atom-feed.mjs";
 import { darkMode } from "./dark-mode.mjs";
 import { downloads } from "./downloads.mjs";
 import { feedPage } from "./feed-page.mjs";
+import { galleries } from "./galleries.mjs";
 import { photos } from "./photos.mjs";
 import { videos } from "./videos.mjs";
 
@@ -11,6 +12,7 @@ export const JOURNEYS = {
 	"feed-page": feedPage,
 	photos,
 	videos,
+	galleries,
 	downloads,
 	"atom-feed": atomFeed,
 	"dark-mode": darkMode,

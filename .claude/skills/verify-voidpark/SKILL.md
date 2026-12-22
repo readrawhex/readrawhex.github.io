@@ -5,7 +5,7 @@ description: Drive the void park static site (its Eleventy feed page and Atom fe
 
 # Verify void park
 
-void park is one static page plus an Atom feed at `/feed.xml`. The page is a fixed vertical name column beside a feed of photos, videos and file downloads, grouped by day. GitHub Pages serves the built `docs/` folder as-is. So verification builds `docs/` with the repo's own build, serves that folder on a local port, and drives it in Chrome through Playwright. The site has no JavaScript and no API, so there is no other surface to drive. Don't drive `npm run dev`. It injects a reload script, so its page differs from what gets published.
+void park is one static page plus an Atom feed at `/feed.xml`. The page is a fixed vertical name column beside a feed of photos, videos, galleries and file downloads, grouped by day. GitHub Pages serves the built `docs/` folder as-is. So verification builds `docs/` with the repo's own build, serves that folder on a local port, and drives it in Chrome through Playwright. The only JavaScript is `gallery.js`, which runs the gallery controls. There is no API, so there is no other surface to drive. Don't drive `npm run dev`. It injects a reload script, so its page differs from what gets published.
 
 Everything goes through one script, which works from any folder:
 
@@ -30,23 +30,23 @@ V=.claude/skills/verify-voidpark/scripts/verify.mjs   # path from the repo root
 
 ## Drive
 
-`$V drive <journey>` runs one journey. It exits 0 when every check passes and 1 when any fails. Read `features/README.md` and the feature's file before driving; they say what each journey proves. The journeys are `feed-page`, `photos`, `videos`, `downloads`, `atom-feed` and `dark-mode`. `$V` with no arguments lists them.
+`$V drive <journey>` runs one journey. It exits 0 when every check passes and 1 when any fails. Read `features/README.md` and the feature's file before driving; they say what each journey proves. The journeys are `feed-page`, `photos`, `videos`, `galleries`, `downloads`, `atom-feed` and `dark-mode`. `$V` with no arguments lists them.
 
-A run prints a `PASS` or `FAIL` line per claim, then `PASSED|FAILED <journey>; evidence in <folder>`. Every journey also fails if any request to the local site errors or returns 4xx/5xx. Journeys take their expected values from `media.js` and `lib/site.js`, the source of truth. They never take them from `lib/feed.js`, `lib/render.js` or `lib/video-embed.js`, which are the code under test.
+A run prints a `PASS` or `FAIL` line per claim, then `PASSED|FAILED <journey>; evidence in <folder>`. Every journey also fails if any request to the local site errors or returns 4xx/5xx, or if the site's own script throws. An error inside an embedded player is only noted. Journeys take their expected values from `media.js`, `lib/site.js` and the photos in `originals/`, the source of truth. They never take them from `lib/feed.js`, `lib/render.js` or `lib/video-embed.js`, which are the code under test.
 
 To verify a change:
 1. Run `$V launch`, then `$V doctor`.
 2. Drive every journey whose feature the change touches, plus `feed-page` for any change to `media.js`.
 3. Run `$V cleanup`.
 
-The site has no videos or files yet, so their journeys fail at their first check. To verify those, use a seeded copy (below).
+The site has no videos, galleries or files yet, so their journeys fail at their first check. To verify those, use a seeded copy (below).
 
 To add a journey:
 1. Write `scripts/journeys/<name>.mjs` exporting `async ({ baseUrl, run, openPage }) => {}`.
 2. Register it in `scripts/journeys/index.mjs`.
 3. Add `features/<name>.md`.
 
-`openPage(options)` opens a tab in a fresh browser profile and takes Playwright context options such as `colorScheme` or `viewport`. The `run` object records evidence with `run.check(passed, claim, detail)`, `run.note`, `run.screenshotPage`, `run.screenshotElement` and `run.saveText` (see `scripts/lib/evidence.mjs`).
+`openPage(options)` opens a tab in a fresh browser profile and takes Playwright context options such as `colorScheme` or `viewport`. The `run` object records evidence with `run.check(passed, claim, detail)`, `run.note`, `run.screenshotPage`, `run.screenshotView`, `run.screenshotElement` and `run.saveText` (see `scripts/lib/evidence.mjs`).
 
 ## Evidence
 

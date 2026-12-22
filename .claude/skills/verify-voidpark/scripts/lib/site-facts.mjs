@@ -1,10 +1,45 @@
-/** What the site should show, read from media.js and lib/site.js, for journeys to compare the page against. */
+/** What the site should show, read from media.js, lib/site.js and originals/, for journeys to compare the page against. */
+import path from "node:path";
+import sharp from "sharp";
 import media from "../../../../../media.js";
+import { ORIGINALS_PATH } from "./paths.mjs";
 
-export { FEED_DAYS, FEED_PATH, SITE_TITLE, SITE_URL } from "../../../../../lib/site.js";
+export {
+	FEED_DAYS,
+	FEED_PATH,
+	GALLERY_MAX_WINDOW_SHARE,
+	GALLERY_RATIO_LIMITS,
+	SITE_TITLE,
+	SITE_URL,
+	VIDEO_RATIO,
+} from "../../../../../lib/site.js";
 
-/** Selects the element lib/render.js wraps each entry in (photos and videos are figures, files articles). */
+/** Selects the element lib/render.js wraps each entry in (photos, videos and galleries are figures, files articles). */
 export const ENTRY_ELEMENTS = ":is(figure, article)";
+
+/**
+ * Sites whose links should embed, with each player's host and, from its API docs, how a page pauses it.
+ * Written out here rather than taken from lib/video-embed.js, so a bug there shows up as a failure.
+ */
+export const PLAYER_HOSTS = [
+	{
+		pageHost: /^(www\.|m\.)?(youtube\.com|youtu\.be)$/,
+		playerHost: "www.youtube-nocookie.com",
+		apiParams: { enablejsapi: "1" },
+		pauseMessage: '{"event":"command","func":"pauseVideo","args":[]}',
+	},
+	{ pageHost: /^(www\.)?vimeo\.com$/, playerHost: "player.vimeo.com", apiParams: {}, pauseMessage: '{"method":"pause"}' },
+];
+
+/**
+ * The player host a video link should embed from, or null if it should show as a plain link.
+ * @param {string} pageUrl
+ * @returns {(typeof PLAYER_HOSTS)[number] | null}
+ */
+export function playerFor(pageUrl) {
+	const host = URL.canParse(pageUrl) ? new URL(pageUrl).hostname : "";
+	return PLAYER_HOSTS.find(({ pageHost }) => pageHost.test(host)) ?? null;
+}
 
 /**
  * The days the page should list, newest first.
@@ -32,4 +67,14 @@ export function locateEntries(page, type) {
 			element: page.locator(`section[id="${date}"] > ${ENTRY_ELEMENTS}`).nth(index),
 		})),
 	).filter(({ entry }) => entry.type === type);
+}
+
+/**
+ * A photo's shape (width / height) as it shows upright, read from its original in originals/.
+ * @param {string} src
+ */
+export async function photoRatio(src) {
+	const { width, height, orientation = 1 } = await sharp(path.join(ORIGINALS_PATH, src)).metadata();
+	// EXIF orientations 5 to 8 turn the photo a quarter turn, so it shows with width and height swapped
+	return orientation >= 5 ? height / width : width / height;
 }
