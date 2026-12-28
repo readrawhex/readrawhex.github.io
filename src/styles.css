@@ -16,6 +16,13 @@
 	--color-line: #d4d4d4;  /* borders */
 }
 
+/* Distances down the feed, used as py-page, gap-days and gap-entries, and by .feed-entry to work out its height limit */
+@theme {
+	--spacing-page: 2rem;    /* above the first day and below the last */
+	--spacing-days: 3rem;    /* between days */
+	--spacing-entries: 1rem; /* between a day's entries and its date */
+}
+
 @media (prefers-color-scheme: dark) {
 	:root {
 		--color-page: #0a0a0a;
@@ -25,17 +32,65 @@
 	}
 }
 
+/* Feed entries: markup from lib/render.js, which writes --ratio (width / height) on whatever holds a photo or player */
+@layer components {
+	/* No entry is taller than the window: even with its date and the gap between days below it, the next one's top shows */
+	.feed-entry {
+		--peek: 5svh; /* how much of the next entry shows */
+		--date-line: calc(var(--text-sm) * var(--text-sm--line-height));
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		/* svh counts a phone's address bar as showing, so nothing moves when the bar hides */
+		max-height: calc(100svh - var(--spacing-page) - var(--spacing-entries) - var(--date-line) - var(--spacing-days) - var(--peek));
+	}
+	/* Only the photo or player gives up height; a very long caption scrolls instead of squeezing it out */
+	.feed-entry > figcaption {
+		flex: none;
+		max-height: 25svh;
+		overflow-y: auto;
+	}
+
+	/* As wide as the column at its photo's or player's shape, and shorter when the entry has no more height to give */
+	.media-frame {
+		min-height: 0;
+		aspect-ratio: var(--ratio);
+	}
+
+	/* Size containers, so the photo or player inside can be sized by whichever of width and height runs out first */
+	.media-frame,
+	.gallery-slide {
+		container-type: size;
+		display: grid;
+		place-items: center;
+	}
+	.fitted-media {
+		width: min(100cqw, 100cqh * var(--ratio));
+		aspect-ratio: var(--ratio);
+	}
+}
+
 /* Galleries: markup from lib/render.js, controls wired by src/gallery.js */
 @layer components {
-	/* The build writes the box's aspect-ratio, so moving through items never changes the page's height */
+	/* The box gives up height to fit the entry, and its dots don't */
+	.gallery {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+	}
+
+	/* Every item shares the box's one shape, so moving through them never changes the page's height */
 	.gallery-box {
 		position: relative;
+		min-height: 0;
+		aspect-ratio: var(--ratio);
 	}
 
 	/* A row that snaps one item per swipe or arrow key, with no script needed */
 	.gallery-track {
+		position: absolute;
+		inset: 0;
 		display: flex;
-		height: 100%;
 		overflow-x: auto;
 		overflow-y: hidden;
 		scroll-snap-type: x mandatory;
@@ -50,27 +105,16 @@
 		outline-offset: 2px;
 	}
 
-	/* Each item is a size container, so its photo or player fits inside whole, on page-colored bars */
+	/* Each item fills the box, with page-colored bars beside a photo or player of another shape */
 	.gallery-slide {
 		flex: 0 0 100%;
 		scroll-snap-align: start;
 		scroll-snap-stop: always;
-		container-type: size;
-		display: grid;
-		place-items: center;
 		overflow-wrap: anywhere;
 	}
-	.gallery-photo {
-		width: auto;
-		height: auto;
-		max-width: 100cqw;
-		max-height: 100cqh;
-	}
-	/* CSS can't read VIDEO_RATIO from lib/site.js, so the player's shape is restated here */
-	.gallery-player {
-		--player-ratio: 16 / 9;
-		width: min(100cqw, 100cqh * var(--player-ratio));
-		aspect-ratio: var(--player-ratio);
+	/* A first item wider than the box starts at its top, so it shows, not a blank bar, when the gallery peeks in */
+	.gallery-slide:first-child {
+		align-items: start;
 	}
 
 	/* Arrows at the box's sides, only with a mouse and while hovered or focused: phones swipe instead */
@@ -131,6 +175,7 @@
 
 	/* A dot per item: each button is a touch-sized target around a small dot */
 	.gallery-dots {
+		flex: none;
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;

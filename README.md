@@ -22,8 +22,10 @@ Add an entry to `media.js`, in any order: the page groups entries by date, newes
 
 - **Photos:** put the full-size file in `originals/` and set the entry's `src` to its file name. The build writes WebP copies in a few sizes to `docs/media/`. `originals/` is not committed, so keep your own backup of it.
 - **Videos:** set `url` to the YouTube or Vimeo page link.
-- **Galleries:** several photos and videos in one box that visitors swipe or click through. List them in `items`, in the order they show, each as `{ type: "photo", src, alt }` (file in `originals/`) or `{ type: "video", url }`. The first item fills the column and sets the box's height for the rest, so put the tallest photo first; items taller than it show narrower. The widest shape the box takes is `GALLERY_MAX_RATIO` in `lib/site.js`, and a video counts as `VIDEO_RATIO`.
+- **Galleries:** several photos and videos in one box that visitors swipe or click through. List them in `items`, in the order they show, each as `{ type: "photo", src, alt }` (file in `originals/`) or `{ type: "video", url }`. The first item sets the box's shape for the rest, so put the tallest photo first; items taller than it show narrower. The widest shape the box takes is `GALLERY_MAX_RATIO` in `lib/site.js`, and a video counts as `VIDEO_RATIO`.
 - **Files:** put downloads in `files/` (copied to the site as-is), or link to a GitHub release.
+
+No entry shows taller than the window. Photos, videos and galleries fill the column, or get smaller to leave the top of the next entry showing. How much of it shows is `--peek` in `src/styles.css`. Very long captions and file descriptions scroll.
 
 ### Publishing
 

@@ -29,5 +29,6 @@ Preconditions:
 ## Gotchas
 
 - If the whole feed fits in the 400px window, `feed is long enough to scroll in a short window` fails. That is a precondition the content doesn't meet, so report it. Don't shrink the window to force a pass.
+- With one entry in `media.js`, the feed always fits the window. The journey then notes that this run doesn't cover the name column staying in place.
 - Order within a day follows `media.js`. Order across days follows the date alone.
 - A date that isn't `YYYY-MM-DD` fails `npm run build` during `launch`, before any journey runs.

@@ -1,4 +1,80 @@
 /** Checks more than one journey makes, and the page readings they share. */
+import { ENTRY_ELEMENTS, VIDEO_RATIO } from "../lib/site-facts.mjs";
+
+/** How far apart two sizes or positions may be, in CSS px, and still count as the same; layout keeps subpixels. */
+export const SAME_PX = 1;
+
+/** Most CSS px an entry that ran out of height may leave free under its date: the gap to the next day, and a strip of it. */
+const MAX_SPARE_PX = 100;
+
+/** What a figure or gallery item can show: a photo, a player, or a plain link to a video. */
+const MEDIA_ELEMENTS = "img, iframe, a:not(:has(img))";
+
+/**
+ * The photo, player or plain link that a figure or gallery item shows; a gallery's is its first item's.
+ * @param {import("playwright").Locator} holder
+ */
+export function mediaIn(holder) {
+	return holder.locator(MEDIA_ELEMENTS).first();
+}
+
+/**
+ * Where a photo, player or link sits in the window once it has loaded, and how far it is from its own shape.
+ * @param {import("playwright").Locator} media
+ */
+export function readMedia(media) {
+	return media.evaluate(async (el, videoRatio) => {
+		// decode() settles once a lazy image has loaded, so its size is final
+		if (el.tagName === "IMG") await el.decode().catch(() => {});
+		const ownRatio = { IMG: () => el.naturalWidth / el.naturalHeight, IFRAME: () => videoRatio }[el.tagName];
+		const { left, right, top, bottom, width, height } = el.getBoundingClientRect();
+		// How far its height is from what its own shape gives at its width: 0 when whole, null for a link
+		const shapeGap = ownRatio ? Math.abs(height - width / ownRatio()) : null;
+		return { tag: el.tagName.toLowerCase(), left, right, top, bottom, width, height, shapeGap };
+	}, VIDEO_RATIO);
+}
+
+/**
+ * The room an entry has: the feed column's width, where the entry starts, and `spare`, the height left under it
+ * and a date when it sits where the first entry does on load.
+ * @param {import("playwright").Locator} element the entry
+ */
+export function readRoom(element) {
+	return element.evaluate((entry, entrySelector) => {
+		const rect = (el) => el.getBoundingClientRect();
+		const main = entry.closest("main");
+		const { paddingLeft, paddingRight } = getComputedStyle(main);
+		const firstTop = rect(main.querySelector(entrySelector)).top + scrollY;
+		const day = entry.parentElement;
+		// The date is all that shows below a day's last entry
+		const dateHeight = rect(day).bottom - rect(day.lastElementChild).bottom;
+		return {
+			columnWidth: main.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight),
+			entryTop: rect(entry).top,
+			spare: innerHeight - firstTop - rect(entry).height - dateHeight,
+		};
+	}, ENTRY_ELEMENTS);
+}
+
+/** Whether an entry takes all the height the window allows, leaving only a strip. @param {{spare: number}} room */
+export function usesAllHeight({ spare }) {
+	return spare >= 0 && spare <= MAX_SPARE_PX;
+}
+
+/**
+ * The photo or player is as wide as the feed column or, when the window is too short for that, runs down from the
+ * top of an entry that uses all the height.
+ * @param {import("../lib/evidence.mjs").EvidenceRun} run
+ * @param {Awaited<ReturnType<typeof readMedia>>} media
+ * @param {Awaited<ReturnType<typeof readRoom>>} room
+ * @param {string} label
+ */
+export function checkFillsRoom(run, media, room, label) {
+	const fillsWidth = Math.abs(media.width - room.columnWidth) <= SAME_PX;
+	const fillsHeight = usesAllHeight(room) && Math.abs(media.top - room.entryTop) <= SAME_PX;
+	const detail = `${media.width.toFixed(1)} of ${room.columnWidth} px wide, ${room.spare.toFixed(1)} px spare below`;
+	run.check(fillsWidth || fillsHeight, `${label}: fills the feed column, or the window's height if that runs out first`, detail);
+}
 
 /**
  * The figure shows the entry's caption, or none when media.js gives none.

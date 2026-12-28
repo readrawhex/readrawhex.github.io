@@ -30,13 +30,13 @@ V=.claude/skills/verify-voidpark/scripts/verify.mjs   # path from the repo root
 
 ## Drive
 
-`$V drive <journey>` runs one journey. It exits 0 when every check passes and 1 when any fails. Read `features/README.md` and the feature's file before driving; they say what each journey proves. The journeys are `feed-page`, `photos`, `videos`, `galleries`, `downloads`, `atom-feed` and `dark-mode`. `$V` with no arguments lists them.
+`$V drive <journey>` runs one journey. It exits 0 when every check passes and 1 when any fails. Read `features/README.md` and the feature's file before driving; they say what each journey proves. The journeys are `feed-page`, `screen-fit`, `photos`, `videos`, `galleries`, `downloads`, `atom-feed` and `dark-mode`. `$V` with no arguments lists them.
 
 A run prints a `PASS` or `FAIL` line per claim, then `PASSED|FAILED <journey>; evidence in <folder>`. Every journey also fails if any request to the local site errors or returns 4xx/5xx, or if the site's own script throws. An error inside an embedded player is only noted. Journeys take their expected values from `media.js`, `lib/site.js` and the photos in `originals/`, the source of truth. They never take them from `lib/feed.js`, `lib/render.js` or `lib/video-embed.js`, which are the code under test.
 
 To verify a change:
 1. Run `$V launch`, then `$V doctor`.
-2. Drive every journey whose feature the change touches, plus `feed-page` for any change to `media.js`.
+2. Drive every journey whose feature the change touches, plus `feed-page` and `screen-fit` for any change to `media.js`.
 3. Run `$V cleanup`.
 
 The site has no videos or files yet, so their journeys fail at their first check. To verify those, use a seeded copy (below).
@@ -89,6 +89,8 @@ ln -s "$PWD/node_modules" "$COPY/node_modules"
 ```
 
 Run the `tar` from the repo root. The scripts find their repo from their own location, so the copy builds, serves and keeps its evidence on its own.
+
+Most journeys wait for real YouTube and Vimeo players to load. Four at once can time out in `page.goto` on a busy machine, so drive a copy with videos one or two at a time, and rerun a timed-out journey alone.
 
 ## Helpers
 

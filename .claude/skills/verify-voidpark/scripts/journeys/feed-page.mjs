@@ -1,11 +1,12 @@
 /** Feed page journey: the vertical name column, and every day in media.js, newest first, with all its entries. */
-import { DAYS_NEWEST_FIRST, ENTRY_ELEMENTS, entriesOn, SITE_TITLE } from "../lib/site-facts.mjs";
+import { DESKTOP_VIEWPORT, PHONE } from "../lib/browser.mjs";
+import { DAYS_NEWEST_FIRST, ENTRY_COUNT, ENTRY_ELEMENTS, entriesOn, SITE_TITLE } from "../lib/site-facts.mjs";
 
-/** A window short enough that even a one-photo feed scrolls, to see the name column stay put. */
+/** A window short enough that a feed of two or more photos scrolls, to see the name column stay put. */
 const SHORT_VIEWPORT = { width: 1280, height: 400 };
 
 /** Windows to check the name's place in: a laptop and a phone, which get different column widths. */
-const NAME_VIEWPORTS = { "on a laptop": { width: 1280, height: 800 }, "on a phone": { width: 390, height: 844 } };
+const NAME_VIEWPORTS = { "on a laptop": DESKTOP_VIEWPORT, "on a phone": PHONE.viewport };
 
 /** How far off center the name may be, in CSS px, to allow for subpixel layout. */
 const CENTERED_PX = 1;
@@ -27,6 +28,8 @@ async function checkNameColumn(page, run) {
 		window.scrollBy(0, window.innerHeight);
 		return window.scrollY;
 	});
+	// An entry is never taller than the window, so a feed of one has nothing to scroll
+	if (ENTRY_COUNT === 1 && scrolledBy === 0) return run.note("media.js has one entry, which fits the window, so this run doesn't cover the name column staying in place");
 	if (!run.check(scrolledBy > 0, "feed is long enough to scroll in a short window", `scrolled ${scrolledBy} px`)) return;
 	const after = await name.boundingBox();
 	run.check(after.y === before.y, "name column stays in place while the feed scrolls", `top ${before.y} → ${after.y} px`);

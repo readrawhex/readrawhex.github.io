@@ -36,7 +36,8 @@ Each feature file starts with an H1 title and one paragraph on the behavior visi
 ## Features
 
 - [Feed page](./feed-page.md) (`feed-page`): the name column, days newest first, links to a day.
-- [Photos](./photos.md) (`photos`): loading, sharpness, caption, opening the large size.
+- [Screen fit](./screen-fit.md) (`screen-fit`): every entry fits the window, with the top of the next one showing below.
+- [Photos](./photos.md) (`photos`): loading, size, sharpness, caption, opening the large size.
 - [Videos](./videos.md) (`videos`): embedded players and plain links. The site has no videos yet.
 - [Galleries](./galleries.md) (`galleries`): swiping, arrows, dots, a box that never changes height, pausing videos. The site's galleries hold only photos so far.
 - [Downloads](./downloads.md) (`downloads`): file cards and the files they serve. The site has no files yet.

@@ -4,13 +4,6 @@
  */
 export default [
 	{
-		date: "2026-12-08",
-		type: "photo",
-		src: "chair.jpg",
-		alt: "chair",
-		caption: "",
-	},
-	{
 		date: "2026-12-21",
 		type: "gallery",
 		items: [

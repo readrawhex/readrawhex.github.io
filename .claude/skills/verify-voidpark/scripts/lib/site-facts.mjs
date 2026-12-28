@@ -46,6 +46,9 @@ export function playerFor(pageUrl) {
  */
 export const DAYS_NEWEST_FIRST = [...new Set(media.map((entry) => entry.date))].sort().reverse();
 
+/** How many entries the feed has. */
+export const ENTRY_COUNT = media.length;
+
 /**
  * A day's entries, in media.js order.
  * @param {string} date `YYYY-MM-DD`
@@ -55,17 +58,25 @@ export function entriesOn(date) {
 }
 
 /**
- * Every entry of one type, each with the page element that should show it, in page order.
+ * Every entry, each with the page element that should show it, in page order.
  * @param {import("playwright").Page} page
- * @param {string} type an entry `type` from media.js, such as "photo"
  */
-export function locateEntries(page, type) {
+export function locateAllEntries(page) {
 	return DAYS_NEWEST_FIRST.flatMap((date) =>
 		entriesOn(date).map((entry, index) => ({
 			entry,
 			element: page.locator(`section[id="${date}"] > ${ENTRY_ELEMENTS}`).nth(index),
 		})),
-	).filter(({ entry }) => entry.type === type);
+	);
+}
+
+/**
+ * The entries of one type, as `locateAllEntries` gives them.
+ * @param {import("playwright").Page} page
+ * @param {string} type an entry `type` from media.js, such as "photo"
+ */
+export function locateEntries(page, type) {
+	return locateAllEntries(page).filter(({ entry }) => entry.type === type);
 }
 
 /**

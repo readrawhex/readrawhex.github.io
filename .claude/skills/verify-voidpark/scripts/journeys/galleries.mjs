@@ -1,4 +1,5 @@
 /** Galleries journey: a visitor clicks, keys and swipes through every gallery item while its box stays put. */
+import { PHONE } from "../lib/browser.mjs";
 import {
 	GALLERY_MAX_RATIO,
 	locateEntries,
@@ -7,16 +8,10 @@ import {
 	playerFor,
 	VIDEO_RATIO,
 } from "../lib/site-facts.mjs";
-import { checkClickThrough, largestSize } from "./checks.mjs";
-
-/** An iPhone-sized touch screen; it has no hover, so the gallery should show no arrows. */
-const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 };
+import { checkClickThrough, checkFillsRoom, largestSize, mediaIn, readMedia, readRoom, SAME_PX, usesAllHeight } from "./checks.mjs";
 
 /** Mouse windows from narrow to wide, on both sides of the width where the arrows move outside the box. */
 const WINDOW_WIDTHS = [500, 767, 768, 799, 800, 1280];
-
-/** How far apart two sizes or positions may be, in CSS px, and still count as the same; layout keeps subpixels. */
-const SAME_PX = 1;
 
 /** Frames the row must hold still before a click, key or swipe counts as finished. */
 const STILL_FRAMES = 10;
@@ -76,38 +71,38 @@ function galleryParts(figure) {
 }
 
 /**
- * What a visitor sees of the gallery now: its box, the item lined up in it and whether that shows whole,
- * the current dot, and where the page below the gallery starts.
+ * The place of the item lined up in the gallery's box, or -1 when none is.
  * @param {ReturnType<typeof galleryParts>} gallery
  */
-function readGallery(gallery) {
-	return gallery.figure.evaluate(async (figure, videoRatio) => {
-		const slides = [...figure.querySelectorAll('[aria-roledescription="slide"]')];
-		const box = slides[0].parentElement.getBoundingClientRect();
-		const shown = slides.findIndex((slide) => Math.abs(slide.getBoundingClientRect().left - box.left) < 1);
-		const media = shown < 0 ? null : (slides[shown].querySelector("img, iframe") ?? slides[shown].querySelector("a"));
-		// decode() settles once a lazy image has loaded, so its size is final
-		if (media?.tagName === "IMG") await media.decode().catch(() => {});
-		const ownRatio = { IMG: (el) => el.naturalWidth / el.naturalHeight, IFRAME: () => videoRatio }[media?.tagName];
-		const rect = media?.getBoundingClientRect();
+function shownItem(gallery) {
+	return gallery.scroller.evaluate((scroller) => {
+		const { left } = scroller.getBoundingClientRect();
+		return [...scroller.children].findIndex((slide) => Math.abs(slide.getBoundingClientRect().left - left) < 1);
+	});
+}
+
+/**
+ * What a visitor sees of the gallery now: its box, the item lined up in it, the current dot, and where the page
+ * below the gallery starts.
+ * @param {ReturnType<typeof galleryParts>} gallery
+ */
+async function readGallery(gallery) {
+	const shown = await shownItem(gallery);
+	// Read first, as it waits for a photo to load, so any jump that causes shows in the rest
+	const media = shown < 0 ? null : await readMedia(mediaIn(gallery.slides.nth(shown)));
+	const view = await gallery.figure.evaluate((figure) => {
+		const { left, right, top, bottom, width, height } = figure.querySelector('[aria-roledescription="slide"]').parentElement.getBoundingClientRect();
 		const after = figure.nextElementSibling ?? figure.closest("section").nextElementSibling;
 		const dots = [...figure.querySelectorAll("button[aria-current]")];
 		return {
-			box: { width: box.width, height: box.height },
-			columnWidth: figure.getBoundingClientRect().width,
-			shown,
+			box: { left, right, top, bottom, width, height },
 			dotCount: dots.length,
 			currentDot: dots.findIndex((dot) => dot.getAttribute("aria-current") === "true"),
-			media: rect && {
-				tag: media.tagName.toLowerCase(),
-				edgeGaps: [rect.left - box.left, box.right - rect.right, rect.top - box.top, box.bottom - rect.bottom],
-				// How far its height is from what its own shape gives at its width: 0 when shown whole
-				shapeGap: ownRatio ? Math.abs(rect.height - rect.width / ownRatio(media)) : null,
-			},
 			followingY: after ? after.getBoundingClientRect().top + scrollY : document.documentElement.scrollHeight,
 			pageY: scrollY,
 		};
-	}, VIDEO_RATIO);
+	});
+	return { ...view, shown, media };
 }
 
 /**
@@ -145,12 +140,13 @@ async function clickControl(control) {
 /**
  * The item's photo, player or link lies fully inside the box, and a photo or player shows at its own shape.
  * @param {import("../lib/evidence.mjs").EvidenceRun} run
- * @param {Awaited<ReturnType<typeof readGallery>>["media"]} media
+ * @param {Awaited<ReturnType<typeof readGallery>>} now
  * @param {string} label
  */
-function checkMediaWhole(run, media, label) {
-	const inside = media?.edgeGaps.every((gap) => gap >= -SAME_PX);
-	const gaps = media?.edgeGaps.map((gap) => gap.toFixed(1)).join(", ");
+function checkMediaWhole(run, { box, media }, label) {
+	const edgeGaps = media && [media.left - box.left, box.right - media.right, media.top - box.top, box.bottom - media.bottom];
+	const inside = edgeGaps?.every((gap) => gap >= -SAME_PX);
+	const gaps = edgeGaps?.map((gap) => gap.toFixed(1)).join(", ");
 	if (!run.check(inside, `${label}: its ${media?.tag ?? "media"} lies fully inside the box`, gaps && `gaps left, right, top, bottom ${gaps} px`)) return;
 	if (media.shapeGap === null) return;
 	run.check(media.shapeGap <= SAME_PX, `${label}: it shows whole, at its own shape`, `${media.shapeGap.toFixed(2)} px off`);
@@ -170,24 +166,27 @@ function checkStep(run, start, now, index, label) {
 	const still = Math.abs(now.box.height - start.box.height) <= SAME_PX && Math.abs(now.followingY - start.followingY) <= SAME_PX;
 	const moves = `box ${start.box.height} → ${now.box.height} px tall, page below at ${start.followingY} → ${now.followingY} px`;
 	run.check(still, `${label}: the box and the page below stay put`, moves);
-	checkMediaWhole(run, now.media, label);
+	checkMediaWhole(run, now, label);
 }
 
 /**
- * The box has its first item's shape at the full width of the feed column, and that photo or player fills the width.
+ * The box is as wide as the feed column and has its first item's shape, or less height only when the window has no
+ * more to give, and that item fills it.
  * @param {import("../lib/evidence.mjs").EvidenceRun} run
+ * @param {ReturnType<typeof galleryParts>} gallery
  * @param {{items: Array<{type: string}>}} entry
  * @param {Awaited<ReturnType<typeof readGallery>>} start
  * @param {string} label
  */
-async function checkBoxSize(run, entry, start, label) {
-	const { box, columnWidth, media } = start;
-	run.check(Math.abs(box.width - columnWidth) <= SAME_PX, `${label}: box is as wide as the feed column`, `${box.width} px in ${columnWidth} px`);
-	const expected = columnWidth / (await expectedRatio(entry));
-	run.check(Math.abs(box.height - expected) <= SAME_PX, `${label}: box has its first item's shape`, `${box.height} px tall for ${expected.toFixed(1)}`);
-	if (media.tag === "a") return;
-	const [left, right] = media.edgeGaps;
-	run.check(Math.max(left, right) <= SAME_PX, `${label}: its first item fills the column's width`, `gaps left, right ${left}, ${right} px`);
+async function checkBoxSize(run, gallery, entry, { box, media }, label) {
+	const room = await readRoom(gallery.figure);
+	run.check(Math.abs(box.width - room.columnWidth) <= SAME_PX, `${label}: box is as wide as the feed column`, `${box.width} px in ${room.columnWidth} px`);
+	const fullHeight = room.columnWidth / (await expectedRatio(entry));
+	const hasShape = Math.abs(box.height - fullHeight) <= SAME_PX;
+	const ranOutOfHeight = box.height < fullHeight && usesAllHeight(room);
+	const detail = `${box.height.toFixed(1)} of ${fullHeight.toFixed(1)} px tall, ${room.spare.toFixed(1)} px spare below`;
+	run.check(hasShape || ranOutOfHeight, `${label}: box has its first item's shape, or the window's height if that runs out first`, detail);
+	if (media.tag !== "a") checkFillsRoom(run, media, room, `${label}, first item`);
 }
 
 /**
@@ -225,7 +224,7 @@ async function checkNoSidewaysScroll(run, page) {
  * @param {string} label
  */
 async function checkStart(run, gallery, entry, start, label) {
-	await checkBoxSize(run, entry, start, label);
+	await checkBoxSize(run, gallery, entry, start, label);
 	const name = entry.caption || "gallery";
 	const regions = await gallery.figure.getByRole("region", { name, exact: true }).count();
 	run.check(regions === 1, `${label}: screen readers get a carousel named "${name}"`, `${regions} found`);
@@ -407,7 +406,7 @@ async function driveWithTouch(run, gallery, entry, label, number) {
 	const arrowsShown = (await gallery.prev.isVisible()) || (await gallery.next.isVisible());
 	run.check(!arrowsShown, `${label} on a phone: shows no arrows`);
 	const start = await readGallery(gallery);
-	await checkBoxSize(run, entry, start, `${label} on a phone`);
+	await checkBoxSize(run, gallery, entry, start, `${label} on a phone`);
 	if (entry.items.length < 2) return run.note(`${label} on a phone: one item, nothing to swipe to`);
 	await swipeLeft(gallery);
 	await settle(gallery);
