@@ -25,7 +25,7 @@ export default async function render() {
 <body class="min-h-screen bg-page text-ink">
 	<!-- Fixed name column: upright letters stacked top to bottom, as wide as the feed's left margin so they center in it -->
 	<header class="fixed inset-y-0 left-0 flex w-8 justify-center py-page md:w-24">
-		<h1 class="text-xs md:text-xl [writing-mode:vertical-rl] [text-orientation:upright]">${title}</h1>
+		<h1 class="text-xs [writing-mode:vertical-rl] [text-orientation:upright]">${title}</h1>
 	</header>
 
 	<!-- Media feed; PHOTO_SIZES in lib/render.js mirrors this width (ml-8, max-w-160, pr-2) -->

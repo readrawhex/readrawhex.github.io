@@ -45,15 +45,6 @@ Examples (fields marked optional can be left out; `date` is always YYYY-MM-DD):
 */
 export default [
 	{
-		date: "2026-12-29",
-		type: "gallery",
-		items: [
-			{ type: "photo", src: "eyes1.jpg", alt: "eyes" },
-			{ type: "photo", src: "eyes2.jpg", alt: "eyes" },
-			{ type: "photo", src: "eyes4.jpg", alt: "eyes" },
-		]
-	},
-	{
 		date: "2026-12-21",
 		type: "gallery",
 		items: [
