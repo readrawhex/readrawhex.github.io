@@ -9,7 +9,6 @@ export default [
 		items: [
 			{ type: "photo", src: "eyes1.jpg", alt: "eyes" },
 			{ type: "photo", src: "eyes2.jpg", alt: "eyes" },
-			{ type: "photo", src: "eyes3.jpg", alt: "eyes" },
 			{ type: "photo", src: "eyes4.jpg", alt: "eyes" },
 		]
 	},
