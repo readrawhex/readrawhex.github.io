@@ -4,6 +4,17 @@
  */
 export default [
 	{
+		date: "2026-12-29",
+		type: "gallery",
+		items: [
+			{ type: "photo", src: "eyes1.jpg", alt: "eyes" },
+			{ type: "photo", src: "eyes2.jpg", alt: "eyes" },
+			{ type: "photo", src: "eyes3.jpg", alt: "eyes" },
+			{ type: "photo", src: "eyes4.jpg", alt: "eyes" },
+		],
+		caption: "eyes on me"
+	},
+	{
 		date: "2026-12-21",
 		type: "gallery",
 		items: [
