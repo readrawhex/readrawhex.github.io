@@ -1,11 +1,14 @@
 /** Checks more than one journey makes, and the page readings they share. */
-import { ENTRY_ELEMENTS, VIDEO_RATIO } from "../lib/site-facts.mjs";
+import { VIDEO_RATIO } from "../lib/site-facts.mjs";
 
 /** How far apart two sizes or positions may be, in CSS px, and still count as the same; layout keeps subpixels. */
 export const SAME_PX = 1;
 
 /** Most CSS px an entry that ran out of height may leave free under its date: the gap to the next day, and a strip of it. */
 const MAX_SPARE_PX = 100;
+
+/** Fewest CSS px of the next entry that must show for a visitor to notice it. */
+export const MIN_PEEK_PX = 16;
 
 /** What a figure or gallery item can show: a photo, a player, or a plain link to a video. */
 const MEDIA_ELEMENTS = "img, iframe, a:not(:has(img))";
@@ -36,24 +39,26 @@ export function readMedia(media) {
 
 /**
  * The room an entry has: the feed column's width, where the entry starts, and `spare`, the height left under it
- * and a date when it sits where the first entry does on load.
+ * and a date when it sits at the top of the page, where the first entry is on load unless a blurb is above it.
  * @param {import("playwright").Locator} element the entry
  */
 export function readRoom(element) {
-	return element.evaluate((entry, entrySelector) => {
+	return element.evaluate((entry) => {
 		const rect = (el) => el.getBoundingClientRect();
 		const main = entry.closest("main");
 		const { paddingLeft, paddingRight } = getComputedStyle(main);
-		const firstTop = rect(main.querySelector(entrySelector)).top + scrollY;
+		// Not measured from the blurb, which moves down the page with the window while it stays in place
+		const layout = main.parentElement;
+		const pageTop = rect(layout).top + scrollY + parseFloat(getComputedStyle(layout).paddingTop);
 		const day = entry.parentElement;
 		// The date is all that shows below a day's last entry
 		const dateHeight = rect(day).bottom - rect(day.lastElementChild).bottom;
 		return {
 			columnWidth: main.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight),
 			entryTop: rect(entry).top,
-			spare: innerHeight - firstTop - rect(entry).height - dateHeight,
+			spare: innerHeight - pageTop - rect(entry).height - dateHeight,
 		};
-	}, ENTRY_ELEMENTS);
+	});
 }
 
 /** Whether an entry takes all the height the window allows, leaving only a strip. @param {{spare: number}} room */

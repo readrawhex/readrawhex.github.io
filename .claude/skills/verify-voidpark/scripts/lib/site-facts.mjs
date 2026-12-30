@@ -1,7 +1,7 @@
 /** What the site should show, read from media.js, lib/site.js and originals/, for journeys to compare the page against. */
 import path from "node:path";
 import sharp from "sharp";
-import media from "../../../../../media.js";
+import media, { blurb } from "../../../../../media.js";
 import { ORIGINALS_PATH } from "./paths.mjs";
 
 export {
@@ -15,6 +15,12 @@ export {
 
 /** Selects the element lib/render.js wraps each entry in (photos, videos and galleries are figures, files articles). */
 export const ENTRY_ELEMENTS = ":is(figure, article)";
+
+/** Selects what sits at the top left of the page, after the name column: the blurb, or the feed when there is none. */
+export const FIRST_ON_PAGE = ":has(> main) > :first-child";
+
+/** The blurb's lines as the page should show them: as typed in media.js, less any space around each line. */
+export const BLURB_TEXT = blurb.trim().split("\n").map((line) => line.trim()).join("\n");
 
 /**
  * Sites whose links should embed, with each player's host and, from its API docs, how a page pauses it.

@@ -16,11 +16,19 @@
 	--color-line: #d4d4d4;  /* borders */
 }
 
-/* Distances down the feed, used as py-page, gap-days and gap-entries, and by .feed-entry to work out its height limit */
+/* Distances down the feed, used as py-page, gap-days and mt-date, and by .feed-entry for its spacing and height limit */
 @theme {
 	--spacing-page: 2rem;    /* above the first day and below the last */
 	--spacing-days: 3rem;    /* between days */
-	--spacing-entries: 1rem; /* between a day's entries and its date */
+	--spacing-entries: 1rem; /* between entries on the same day */
+	--spacing-date: 0.25rem; /* between a day's last entry and its date */
+}
+
+/* The blurb and the feed, side by side in windows from the `beside` breakpoint up and stacked in narrower ones */
+@theme {
+	--container-feed: 40rem;    /* the feed's width, and the widest the blurb gets; used as max-w-feed */
+	--spacing-gutter: 3rem;     /* each side of the feed when side by side; must fit the gallery arrows */
+	--breakpoint-beside: 68rem; /* the name column, both gutters and the feed, plus 16rem for the blurb */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -34,15 +42,45 @@
 
 /* Feed entries: markup from lib/render.js, which writes --ratio (width / height) on whatever holds a photo or player */
 @layer components {
+	/* Heights an entry and the date below it both work from, to line up with the entry's photo or player */
+	.feed-entry,
+	.day-date {
+		--peek: 5svh; /* how much of the next entry shows */
+		--text-line: calc(var(--text-sm) * var(--text-sm--line-height)); /* a date, or one line of a caption */
+		--caption-gap: 0.25rem;
+		--dot-target: 1.5rem; /* a gallery dot's button, and so the height of a row of them */
+		/* svh counts a phone's address bar as showing, so nothing moves when the bar hides */
+		--entry-limit: calc(100svh - var(--spacing-page) - var(--spacing-date) - var(--text-line) - var(--spacing-days) - var(--peek));
+		/* From the column's edge to a centered photo or player that takes all the height left; unset without a --ratio */
+		--media-inset: max(0px, (100% - (var(--entry-limit) - var(--dots-height, 0px) - var(--caption-height, 0px)) * var(--ratio)) / 2);
+	}
+	/* What is below the photo or player, for an entry and for the date under a day's last entry */
+	.feed-entry:has(> figcaption),
+	.day-date:has(~ .feed-entry:last-child > figcaption) {
+		--caption-height: calc(var(--caption-gap) + var(--text-line));
+	}
+	.feed-entry:has(.gallery-dots),
+	.day-date:has(~ .feed-entry:last-child .gallery-dots) {
+		--dots-height: var(--dot-target);
+	}
+
+	/* The photo or player starts at the inset too: a caption of several lines shrinks it further, and they stay lined up */
+	.feed-entry > figcaption,
+	.day-date,
+	.media-frame,
+	.gallery-slide:first-child {
+		padding-left: var(--media-inset, 0px);
+	}
+
 	/* No entry is taller than the window: even with its date and the gap between days below it, the next one's top shows */
 	.feed-entry {
-		--peek: 5svh; /* how much of the next entry shows */
-		--date-line: calc(var(--text-sm) * var(--text-sm--line-height));
 		display: flex;
 		flex-direction: column;
-		gap: 0.25rem;
-		/* svh counts a phone's address bar as showing, so nothing moves when the bar hides */
-		max-height: calc(100svh - var(--spacing-page) - var(--spacing-entries) - var(--date-line) - var(--spacing-days) - var(--peek));
+		gap: var(--caption-gap);
+		max-height: var(--entry-limit);
+	}
+	.feed-entry + .feed-entry {
+		margin-top: var(--spacing-entries);
 	}
 	/* Only the photo or player gives up height; a very long caption scrolls instead of squeezing it out */
 	.feed-entry > figcaption {
@@ -63,6 +101,10 @@
 		container-type: size;
 		display: grid;
 		place-items: center;
+	}
+	.media-frame,
+	.gallery-slide:first-child {
+		justify-items: start;
 	}
 	.fitted-media {
 		width: min(100cqw, 100cqh * var(--ratio));
@@ -183,8 +225,8 @@
 	.gallery-dot {
 		display: grid;
 		place-items: center;
-		width: 1.5rem;
-		height: 1.5rem;
+		width: var(--dot-target);
+		height: var(--dot-target);
 		cursor: pointer;
 	}
 	.gallery-dot::before {

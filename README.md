@@ -16,6 +16,10 @@ npm run dev
 
 Then open <http://localhost:8080>. The site rebuilds and the page reloads when you save.
 
+### Writing the blurb
+
+Write about yourself in `blurb`, at the top of `media.js`. It's plain text, and line breaks show as typed. It scrolls away above the feed in narrow windows, and stays in place to the feed's left in windows wide enough for both (`--breakpoint-beside` in `src/styles.css`). While it's empty, the page shows only the feed.
+
 ### Adding media
 
 Add an entry to `media.js`, in any order: the page groups entries by date, newest day first. The fields each `type` takes are documented on its renderer in `lib/render.js`.
@@ -39,7 +43,7 @@ Removing a photo leaves its old copies in `docs/media/`. To clear them out, dele
 
 ### Layout
 
-- `media.js`: every entry on the site
+- `media.js`: the blurb and every entry on the site
 - `src/`: page, feed and stylesheet templates
 - `lib/`: build code (grouping by day, video embeds, HTML for each media type)
 - `eleventy.config.js`: build settings

@@ -15,11 +15,17 @@
 		<h1 class="text-xs [writing-mode:vertical-rl] [text-orientation:upright]">void park</h1>
 	</header>
 
-	<!-- Media feed; PHOTO_SIZES in lib/render.js mirrors this width (ml-8, max-w-160, pr-2) -->
-	<main class="ml-8 box-content flex max-w-160 flex-col gap-days py-page pr-2 md:ml-24 md:pr-4">
-		<section id="2026-12-21" class="flex flex-col gap-entries">
-		<h2 class="order-last text-sm text-muted">2026-12-21</h2>
-		<figure class="feed-entry"><div class="gallery" role="region" aria-roledescription="carousel" aria-label="gallery">
+	<!-- The blurb above the feed, or to its left once the window fits both; PHOTO_SIZES in lib/render.js mirrors the feed's width -->
+	<div class="ml-8 flex flex-col gap-days py-page pr-2 md:ml-24 md:pr-4 beside:flex-row beside:gap-gutter beside:pr-gutter">
+		<aside aria-label="About" class="feed-entry max-w-feed overflow-y-auto beside:sticky beside:top-page beside:self-start">
+		<p class="wrap-break-word whitespace-pre-line">miles dustin. applications engineer.
+this is a dump of consumptive content I&#39;ve made.
+(software, photos, other things tbd)</p>
+	</aside>
+		<main class="flex w-full max-w-feed shrink-0 flex-col gap-days">
+			<section id="2026-12-21" class="flex flex-col">
+		<h2 class="day-date order-last mt-date text-sm text-muted" style="--ratio: 0.7529411764705882">2026-12-21</h2>
+		<figure class="feed-entry" style="--ratio: 0.7529411764705882"><div class="gallery" role="region" aria-roledescription="carousel" aria-label="gallery">
 		<div class="gallery-box" style="--ratio: 0.7529411764705882">
 			<div class="gallery-track" tabindex="0"><div class="gallery-slide" style="--ratio: 0.7529411764705882" role="group" aria-roledescription="slide" aria-label="1 of 5"><a href="/media/eygy9Ip6HM-2560.webp" target="_blank" rel="noopener"><img src="/media/eygy9Ip6HM-640.webp" alt="curtain" loading="lazy" decoding="async" class="fitted-media" width="2560" height="3400" srcset="/media/eygy9Ip6HM-640.webp 640w, /media/eygy9Ip6HM-1280.webp 1280w, /media/eygy9Ip6HM-2560.webp 2560w" sizes="(min-width: 42.5rem) 40rem, 100vw"></a></div><div class="gallery-slide" style="--ratio: 0.7529411764705882" role="group" aria-roledescription="slide" aria-label="2 of 5"><a href="/media/IsbD3gWASs-2560.webp" target="_blank" rel="noopener"><img src="/media/IsbD3gWASs-640.webp" alt="curtain" loading="lazy" decoding="async" class="fitted-media" width="2560" height="3400" srcset="/media/IsbD3gWASs-640.webp 640w, /media/IsbD3gWASs-1280.webp 1280w, /media/IsbD3gWASs-2560.webp 2560w" sizes="(min-width: 42.5rem) 40rem, 100vw"></a></div><div class="gallery-slide" style="--ratio: 0.7529411764705882" role="group" aria-roledescription="slide" aria-label="3 of 5"><a href="/media/8R9-LutEmu-2560.webp" target="_blank" rel="noopener"><img src="/media/8R9-LutEmu-640.webp" alt="curtain" loading="lazy" decoding="async" class="fitted-media" width="2560" height="3400" srcset="/media/8R9-LutEmu-640.webp 640w, /media/8R9-LutEmu-1280.webp 1280w, /media/8R9-LutEmu-2560.webp 2560w" sizes="(min-width: 42.5rem) 40rem, 100vw"></a></div><div class="gallery-slide" style="--ratio: 0.7529411764705882" role="group" aria-roledescription="slide" aria-label="4 of 5"><a href="/media/-gkFMtSITQ-2560.webp" target="_blank" rel="noopener"><img src="/media/-gkFMtSITQ-640.webp" alt="curtain" loading="lazy" decoding="async" class="fitted-media" width="2560" height="3400" srcset="/media/-gkFMtSITQ-640.webp 640w, /media/-gkFMtSITQ-1280.webp 1280w, /media/-gkFMtSITQ-2560.webp 2560w" sizes="(min-width: 42.5rem) 40rem, 100vw"></a></div><div class="gallery-slide" style="--ratio: 0.7529411764705882" role="group" aria-roledescription="slide" aria-label="5 of 5"><a href="/media/jVqMK-KLI6-2560.webp" target="_blank" rel="noopener"><img src="/media/jVqMK-KLI6-640.webp" alt="curtain" loading="lazy" decoding="async" class="fitted-media" width="2560" height="3400" srcset="/media/jVqMK-KLI6-640.webp 640w, /media/jVqMK-KLI6-1280.webp 1280w, /media/jVqMK-KLI6-2560.webp 2560w" sizes="(min-width: 42.5rem) 40rem, 100vw"></a></div></div>
 			<button type="button" class="gallery-arrow gallery-prev" aria-label="Previous" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><button type="button" class="gallery-arrow gallery-next" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
@@ -27,6 +33,7 @@
 		<div class="gallery-dots"><button type="button" class="gallery-dot" aria-label="Item 1" aria-current="true"></button><button type="button" class="gallery-dot" aria-label="Item 2" aria-current="false"></button><button type="button" class="gallery-dot" aria-label="Item 3" aria-current="false"></button><button type="button" class="gallery-dot" aria-label="Item 4" aria-current="false"></button><button type="button" class="gallery-dot" aria-label="Item 5" aria-current="false"></button></div>
 	</div></figure>
 	</section>
-	</main>
+		</main>
+	</div>
 </body>
 </html>

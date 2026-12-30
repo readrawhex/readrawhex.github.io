@@ -14,6 +14,7 @@ This folder is the maintained source for verifying what visitors see on void par
 - Expected values come from `media.js`, `lib/site.js` and the photos in `originals/`. Never edit `media.js` to make a journey possible or to make it pass. Use a seeded copy (see SKILL.md).
 - Find elements by the structure the site already has, not by position:
   - `header h1`: the name column
+  - `aside`: the blurb
   - `main > section[id=<date>]`: one day
   - a `figure` or `article`: one entry
   - `link[rel=alternate]`: the feed link
@@ -36,6 +37,7 @@ Each feature file starts with an H1 title and one paragraph on the behavior visi
 ## Features
 
 - [Feed page](./feed-page.md) (`feed-page`): the name column, days newest first, links to a day.
+- [Blurb](./blurb.md) (`blurb`): the text beside or above the feed.
 - [Screen fit](./screen-fit.md) (`screen-fit`): every entry fits the window, with the top of the next one showing below.
 - [Photos](./photos.md) (`photos`): loading, size, sharpness, caption, opening the large size.
 - [Videos](./videos.md) (`videos`): embedded players and plain links. The site has no videos yet.

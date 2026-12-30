@@ -1,7 +1,7 @@
-/** Screen fit journey: in every window, each entry ends inside the window with the top of the next one showing below. */
+/** Screen fit journey: in every window, each entry fits with the next one showing below, and its text lines up with it. */
 import { DESKTOP_VIEWPORT, PHONE } from "../lib/browser.mjs";
-import { ENTRY_COUNT, locateAllEntries } from "../lib/site-facts.mjs";
-import { mediaIn, readMedia, SAME_PX } from "./checks.mjs";
+import { ENTRY_COUNT, FIRST_ON_PAGE, locateAllEntries } from "../lib/site-facts.mjs";
+import { mediaIn, MIN_PEEK_PX, readMedia, SAME_PX } from "./checks.mjs";
 
 /** The windows to look at the feed in, named for the checks and screenshots. */
 const WINDOWS = {
@@ -11,9 +11,6 @@ const WINDOWS = {
 	"on a phone on its side": { ...PHONE, viewport: { width: 844, height: 390 } },
 };
 
-/** Fewest CSS px of the next entry that must show for a visitor to notice it. */
-const MIN_PEEK_PX = 16;
-
 /** Fewest CSS px a photo or player may shrink to on its shorter side and still be worth looking at. */
 const MIN_SIDE_PX = 40;
 
@@ -21,17 +18,17 @@ const MIN_SIDE_PX = 40;
 const WHOLE_SHARE = 0.99;
 
 /**
- * Scrolls an entry to where the first one sits on load, or as near as the page's end allows.
+ * Scrolls an entry to where the page's content starts on load, or as near as the page's end allows.
  * @param {import("playwright").Locator} element
- * @param {number} firstTop
+ * @param {number} pageTop
  * @returns {Promise<number>} where the entry ends in the window, counting the date below it when it is its day's last
  */
-function scrollToEntry(element, firstTop) {
+function scrollToEntry(element, pageTop) {
 	return element.evaluate((entry, top) => {
 		window.scrollTo({ top: entry.getBoundingClientRect().top + window.scrollY - top, behavior: "instant" });
 		const lowest = entry.nextElementSibling ? entry : entry.parentElement.querySelector("h2");
 		return lowest.getBoundingClientRect().bottom;
-	}, firstTop);
+	}, pageTop);
 }
 
 /**
@@ -69,6 +66,41 @@ async function checkMediaWhole(run, figure, label) {
 }
 
 /**
+ * Where an entry's content starts on the left, and where each line of text labelling it does: its caption, and the
+ * date when it is its day's last. The text itself is measured, not the box around it.
+ * @param {import("playwright").Locator} element
+ * @param {import("playwright").Locator} content the photo, player, link or card
+ */
+async function readLeftEdges(element, content) {
+	const { x } = await content.boundingBox();
+	const labels = await element.evaluate((entry) => {
+		const textLeft = (el) => {
+			const range = document.createRange();
+			range.selectNodeContents(el);
+			return range.getBoundingClientRect().left;
+		};
+		const date = entry.nextElementSibling ? null : entry.parentElement.querySelector("h2");
+		const found = Object.entries({ caption: entry.querySelector("figcaption"), date }).filter(([, el]) => el);
+		return Object.fromEntries(found.map(([name, el]) => [name, textLeft(el)]));
+	});
+	return { contentLeft: x, labels };
+}
+
+/**
+ * The caption and date under an entry start at the left edge of what they label.
+ * @param {import("../lib/evidence.mjs").EvidenceRun} run
+ * @param {import("playwright").Locator} element
+ * @param {import("playwright").Locator} content
+ * @param {string} label
+ */
+async function checkTextLinesUp(run, element, content, label) {
+	const { contentLeft, labels } = await readLeftEdges(element, content);
+	for (const [name, left] of Object.entries(labels)) {
+		run.check(Math.abs(left - contentLeft) <= SAME_PX, `${label}: its ${name} lines up with its left edge`, `${left.toFixed(1)} px, content at ${contentLeft.toFixed(1)} px`);
+	}
+}
+
+/**
  * The top of an entry shows at the bottom of the window. Where its photo starts counts, not blank space above it.
  * @param {import("../lib/evidence.mjs").EvidenceRun} run
  * @param {ReturnType<typeof locateAllEntries>[number]} next
@@ -81,7 +113,7 @@ async function checkNextPeeks(run, next, label) {
 }
 
 /**
- * Goes down the feed in one window, stopping with each entry where the first one sits on load.
+ * Goes down the feed in one window, stopping with each entry where the page's content starts on load.
  * @param {import("../lib/drive.mjs").JourneyContext} context
  * @param {string} where a key of WINDOWS
  */
@@ -90,13 +122,14 @@ async function driveWindow({ baseUrl, run, openPage }, where) {
 	// Nothing here needs what's inside the players, and they can be slow to load
 	await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
 	const shown = locateAllEntries(page);
-	const { y: firstTop } = await shown[0].element.boundingBox();
+	const { y: pageTop } = await page.locator(FIRST_ON_PAGE).boundingBox();
 	const { height } = page.viewportSize();
 	for (const [index, { entry, element }] of shown.entries()) {
 		const label = `${where}, entry ${index + 1} (${entry.type}, ${entry.date})`;
-		const end = await scrollToEntry(element, firstTop);
+		const end = await scrollToEntry(element, pageTop);
 		run.check(end <= height, `${label}: ends inside the window`, `at ${end.toFixed(1)} of ${height} px`);
 		if (entry.type !== "file") await checkMediaWhole(run, element, label);
+		await checkTextLinesUp(run, element, entry.type === "file" ? element : mediaIn(element), label);
 		if (index + 1 < shown.length) await checkNextPeeks(run, shown[index + 1], label);
 		else run.note(`${label}: the last entry, so none to show below it`);
 	}

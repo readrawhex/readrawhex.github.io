@@ -1,6 +1,6 @@
 /** Feed page journey: the vertical name column, and every day in media.js, newest first, with all its entries. */
 import { DESKTOP_VIEWPORT, PHONE } from "../lib/browser.mjs";
-import { DAYS_NEWEST_FIRST, ENTRY_COUNT, ENTRY_ELEMENTS, entriesOn, SITE_TITLE } from "../lib/site-facts.mjs";
+import { DAYS_NEWEST_FIRST, ENTRY_COUNT, ENTRY_ELEMENTS, entriesOn, FIRST_ON_PAGE, SITE_TITLE } from "../lib/site-facts.mjs";
 
 /** A window short enough that a feed of two or more photos scrolls, to see the name column stay put. */
 const SHORT_VIEWPORT = { width: 1280, height: 400 };
@@ -36,7 +36,7 @@ async function checkNameColumn(page, run) {
 }
 
 /**
- * The name sits midway between the window's left edge and the feed's entries, at each window size.
+ * The name sits midway between the window's left edge and what is beside it, the blurb or the feed, at each window size.
  * @param {import("../lib/drive.mjs").JourneyContext} context
  */
 async function checkNameCentered({ baseUrl, run, openPage }) {
@@ -44,9 +44,10 @@ async function checkNameCentered({ baseUrl, run, openPage }) {
 		const page = await openPage({ viewport });
 		await page.goto(baseUrl);
 		const name = await page.locator("header h1").boundingBox();
+		const content = await page.locator(FIRST_ON_PAGE).boundingBox();
 		const entry = await page.locator(`main > section > ${ENTRY_ELEMENTS}`).first().boundingBox();
-		const [left, right] = [name.x, entry.x - (name.x + name.width)];
-		run.check(Math.abs(left - right) <= CENTERED_PX, `${where}: name is centered between the window's edge and the feed`, `${left} px left, ${right} px right`);
+		const [left, right] = [name.x, content.x - (name.x + name.width)];
+		run.check(Math.abs(left - right) <= CENTERED_PX, `${where}: name is centered between the window's edge and the content`, `${left} px left, ${right} px right`);
 		run.note(`${where}: entries are ${entry.width} px wide in a ${viewport.width} px window`);
 		await run.screenshotView(page, `name ${where}`.replaceAll(" ", "-"));
 	}

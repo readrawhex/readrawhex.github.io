@@ -1,3 +1,13 @@
+/** What the site shows: the blurb about you, then every piece in the feed. */
+
+/**
+ * Use backticks for blurb
+ */
+export const blurb = `miles dustin. applications engineer.
+this is a dump of consumptive content I've made.
+(software, photos, other things tbd)
+`;
+
 /**
  * Everything shown in the feed, one entry per piece, in any order: the page sorts newest day first.
  * Copy an example below to add one; each `type` is rendered by the function of that name in lib/render.js.

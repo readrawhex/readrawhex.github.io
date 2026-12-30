@@ -5,7 +5,7 @@ description: Drive the void park static site (its Eleventy feed page and Atom fe
 
 # Verify void park
 
-void park is one static page plus an Atom feed at `/feed.xml`. The page is a fixed vertical name column beside a feed of photos, videos, galleries and file downloads, grouped by day. GitHub Pages serves the built `docs/` folder as-is. So verification builds `docs/` with the repo's own build, serves that folder on a local port, and drives it in Chrome through Playwright. The only JavaScript is `gallery.js`, which runs the gallery controls. There is no API, so there is no other surface to drive. Don't drive `npm run dev`. It injects a reload script, so its page differs from what gets published.
+void park is one static page plus an Atom feed at `/feed.xml`. The page is a fixed vertical name column, a blurb about the site's owner, and a feed of photos, videos, galleries and file downloads, grouped by day. GitHub Pages serves the built `docs/` folder as-is. So verification builds `docs/` with the repo's own build, serves that folder on a local port, and drives it in Chrome through Playwright. The only JavaScript is `gallery.js`, which runs the gallery controls. There is no API, so there is no other surface to drive. Don't drive `npm run dev`. It injects a reload script, so its page differs from what gets published.
 
 Everything goes through one script, which works from any folder:
 
@@ -30,7 +30,7 @@ V=.claude/skills/verify-voidpark/scripts/verify.mjs   # path from the repo root
 
 ## Drive
 
-`$V drive <journey>` runs one journey. It exits 0 when every check passes and 1 when any fails. Read `features/README.md` and the feature's file before driving; they say what each journey proves. The journeys are `feed-page`, `screen-fit`, `photos`, `videos`, `galleries`, `downloads`, `atom-feed` and `dark-mode`. `$V` with no arguments lists them.
+`$V drive <journey>` runs one journey. It exits 0 when every check passes and 1 when any fails. Read `features/README.md` and the feature's file before driving; they say what each journey proves. The journeys are `feed-page`, `blurb`, `screen-fit`, `photos`, `videos`, `galleries`, `downloads`, `atom-feed` and `dark-mode`. `$V` with no arguments lists them.
 
 A run prints a `PASS` or `FAIL` line per claim, then `PASSED|FAILED <journey>; evidence in <folder>`. Every journey also fails if any request to the local site errors or returns 4xx/5xx, or if the site's own script throws. An error inside an embedded player is only noted. Journeys take their expected values from `media.js`, `lib/site.js` and the photos in `originals/`, the source of truth. They never take them from `lib/feed.js`, `lib/render.js` or `lib/video-embed.js`, which are the code under test.
 
