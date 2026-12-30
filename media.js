@@ -12,7 +12,7 @@ export default [
 			{ type: "photo", src: "eyes3.jpg", alt: "eyes" },
 			{ type: "photo", src: "eyes4.jpg", alt: "eyes" },
 		],
-		caption: "eyes on me"
+		caption: "eyes see thru trash and captions"
 	},
 	{
 		date: "2026-12-21",
