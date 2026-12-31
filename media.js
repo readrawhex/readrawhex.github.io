@@ -4,7 +4,7 @@
  * Use backticks for blurb
  */
 export const blurb = `miles dustin.
-this is a dump of content I've made.
+this is a dump of different content I've made.
 (software, photos, other things tbd)
 `;
 
