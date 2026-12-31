@@ -3,8 +3,8 @@
 /**
  * Use backticks for blurb
  */
-export const blurb = `miles dustin. applications engineer.
-this is a dump of consumptive content I've made.
+export const blurb = `miles dustin.
+this is a dump of content I've made.
 (software, photos, other things tbd)
 `;
 
